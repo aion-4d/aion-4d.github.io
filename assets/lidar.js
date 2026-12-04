@@ -1,4 +1,4 @@
-// Continuous-time figure (#between): two looping panels. Data: qual/scripts/web/export_lidar_web.py -> media/lidar
+// Continuous-time figure (#between): two looping panels. Data: media/lidar
 // (Waymo Open clip, the paper's Fig. 5 scene; return times inferred from Waymo's per-return vehicle poses).
 // Two loops of the same length on one clock (they play in step; clicking either pauses both):
 //   A Raw LiDAR sweep (6.4 s), one clock (ms after the image) drives the beam, the car and the bar marker:
@@ -8,7 +8,7 @@
 //     The inset's camera wedge and dashed car stay at the image-time pose.
 //   B Aion at the image time (6.4 s), from the same picture: 0-4.0 (both markers start and stop together) the returns dissolve into Aion's dense image-time depth
 //     while the pink depth edges glide towards the white ones and both fade, so it ends on the depth alone;
-//     hold; 5.6-6.4 back to the start. The contour motion is illustrative (paper_vectors.py morph targets).
+//     hold; 5.6-6.4 back to the start. The contour motion is illustrative (morph targets).
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = $('ls'); if (!root) return;

@@ -523,7 +523,7 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 }
 .nm-one .nm-bar .nm-tr { height: min(calc(var(--rh, 30px) * .52), 18px); }   /* short charts: rows spread out, bars stay chart-thick */
 .nm-bars { height: auto; display: block; } .nm-one .nm-bar { height: 30px; } .nm-one .nm-bar .nm-tr { height: 16px; }   /* same row height on every task; the box fits its rows */
-/* Results tabs across the top (user), as pills like the other sections; the chart takes the full width */
+/* Results tabs across the top, as pills like the other sections; the chart takes the full width */
 @media (min-width: 761px) { .nm-panel { grid-template-columns: 1fr; gap: 12px; } }
 .nm-menu { flex-direction: row; flex-wrap: wrap; gap: 8px; }
 .nm-task { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--fg); font-weight: 400; }

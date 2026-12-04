@@ -225,6 +225,7 @@
 }</code></pre></div>
   </section>
 </main>
+<footer class="wrap foot">The LiDAR figure and driving clips were made using the Waymo Open Dataset, provided by Waymo LLC under the <a href="https://waymo.com/open/terms">Waymo Dataset License Agreement for Non-Commercial Use</a>.</footer>
 <script src="assets/lidar.js?v=40" defer></script>
 <script src="assets/results.js?v=31" defer></script>
 <script src="assets/pillnav.js?v=5" defer></script>
@@ -291,42 +292,6 @@ const io = new IntersectionObserver((es) => es.forEach(e => {
   if (e.isIntersecting) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: '200px' });
 document.querySelectorAll('video.lazy').forEach(v => io.observe(v));
-// drop-in videos: when media/videos/<name>.mp4 exists, it replaces the placeholder in its slot (and the "placeholder" tag disappears)
-document.querySelectorAll('img[data-video]').forEach(img => fetch(img.dataset.video, { method: 'HEAD' }).then(r => {
-  if (!r.ok) return;
-  const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, poster: img.src, className: img.className });
-  if (img.dataset.video.includes("method_v5.mp4")) {   // interactive method video: step chips (Encode / Points & poses / Tracks / Forecast) jump to a
-    // chapter; in the three query chapters, dragging along the timeline drawn in the video seeks to the frame whose t_tgt marker is under the
-    // pointer (Points & poses: t_src = t_tgt, context only; Tracks: t_src fixed, t_tgt in the context; Forecast: t_tgt in the future only)
-    const CH = [[889, 1011, 0, 'Encode'], [1097, 1287, 11, 'Points & poses'], [1297, 1409, 19, 'Tracks'], [1419, 1552, 27.5, 'Forecast']];   // x0, x1 (of 1600 px), start s
-    const hs = document.createElement('div'); hs.className = 'chips';
-    CH.forEach(([x0, x1, t, name]) => { const b = document.createElement('button'); b.style.left = `${100 * x0 / 1600}%`; b.style.width = `${100 * (x1 - x0) / 1600}%`;
-      b.ariaLabel = b.title = `Jump to: ${name}`; b.onclick = () => { v.currentTime = t; v.play().catch(() => {}); }; hs.appendChild(b); });
-    const zone = document.createElement('div'); zone.className = 'tlzone'; hs.appendChild(zone);   // the drawn timeline (x 480-1540, y ~792 of 1600x900)
-    let TL = null; fetch('media/videos/method_v5_tl.json').then(r => r.json()).then(j => { TL = j; });
-    const chap = () => { if (!TL) return null; const f = Math.floor(v.currentTime * TL.fps); return Object.values(TL.chapters).find(c => f >= c.f0 && f < c.f0 + c.x.length) || null; };
-    const seek = (e) => { const c = chap(); if (!c) return; const r = zone.getBoundingClientRect(), px = TL.bar[0] + (e.clientX - r.left) / r.width * (TL.bar[1] - TL.bar[0]);
-      const x = Math.min(c.hi, Math.max(c.lo, px)); let best = 0, bd = 1e9; c.x.forEach((xi, i) => { if (xi != null && Math.abs(xi - x) < bd) { bd = Math.abs(xi - x); best = i; } });
-      want = (c.f0 + best + 0.5) / TL.fps; pump(); };
-    // smooth scrubbing: one seek in flight at a time (the next starts when the previous frame is shown); video keyframes every 8 frames
-    let want = null, busy = false;
-    const pump = () => { if (busy || want == null || Math.abs(v.currentTime - want) < 0.5 / TL.fps) return; busy = true; v.currentTime = want; };
-    v.addEventListener('seeked', () => { busy = false; pump(); });
-    v.addEventListener('emptied', () => { busy = false; });   // source switched to the in-memory copy mid-seek
-    let drag = false;
-    zone.addEventListener('pointerdown', (e) => { if (!chap()) return; drag = true; zone.setPointerCapture(e.pointerId); v.pause(); seek(e); });
-    zone.addEventListener('pointermove', (e) => { zone.classList.toggle('live', !!chap()); if (drag) seek(e); });
-    zone.addEventListener('pointerup', () => { drag = false; });
-    v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });   // click the video: play / pause
-    img.parentElement.appendChild(hs);
-    // scrubbing needs the whole file in memory (a seek into an unbuffered range waits ~0.5-1 s for the network): play from the URL at once,
-    // fetch the file in the background and switch to the in-memory copy when it arrives
-    fetch(img.dataset.video).then(r => r.blob()).then(b => { const t = v.currentTime, on = !v.paused; v.src = URL.createObjectURL(b);
-      v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (on) v.play().catch(() => {}); }, { once: true }); }).catch(() => {});
-  }
-  v.src = img.dataset.video; v.setAttribute('aria-label', img.alt); const slot = img.parentElement; slot.querySelector('.ph-tag')?.remove(); img.replaceWith(v); io.observe(v); if (v.dataset.minibar) miniBar(v, slot);
-
-}).catch(() => {}));
 function miniBar(v, after) {   // minimal controls under a video: play/pause and a draggable progress bar
   const bar = document.createElement('div'); bar.className = 'cmpbar';
   bar.innerHTML = '<button class="icon" aria-label="Pause">&#10074;&#10074;</button><div class="cmptl"><div class="fcbar plain" title="Drag to scrub"><div class="fcobs"></div><div class="fcknob"></div></div></div>';
@@ -351,7 +316,7 @@ function tabset(tabsId, vidId, src) {
     const v = $(vidId), u = src(t.dataset.v); v.poster = u.replace('.mp4', '.jpg'); v.dataset.src = v.src = u; v.play().catch(() => {});
   });
 }
-// forecasting: the timeline is HTML, driven by (and scrubbing) the video. Video schedule (30 fps, from seg_fc.py):
+// forecasting: the timeline is HTML, driven by (and scrubbing) the video. Video schedule (30 fps):
 // 12 intro frames at t0, 84 frames observed t0 -> 0, 30 frames holding t = 0, forecast 0 -> horizon at 0.34 s/s, 66 end frames.
 const FC = { drive: 1.5, adt: 1.2, pstudio: 0.4 }, FT0 = -1.4, FPS = 30, NI = 12, NO = 84, NH = 30, NE = 66;
 let fcH = FC.drive, fcDrag = false;

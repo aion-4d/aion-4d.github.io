@@ -1,5 +1,5 @@
 // Aion 4D viewer: static scene (all frames), moving objects at the current time, Aion's 3D tracks, and cameras.
-// Data per scene: scenes/<id>/meta.json + data.bin (see qual/scripts/web/export_scene.py).
+// Data per scene: scenes/<id>/meta.json + data.bin.
 // Forecast scenes (meta.T_ctx < meta.T): frames from T_ctx on are Aion's forecast (t_src = last frame); movers, track segments,
 // heads and cameras there are drawn orange. opts.trk = 'time' colours tracks blue (context) / orange (future) instead of one hue per track.
 import * as THREE from 'three';
@@ -152,7 +152,7 @@ export class Viewer4D {
     this.camGroup.add(this.camPath); if (this.camPathF) this.camGroup.add(this.camPathF);
     this.group.add(this.camGroup);
 
-    // initial view: same rule as the rendered 4D videos (render_4d_video.py): orbit about the movers' median position, starting
+    // initial view: same rule as the rendered 4D videos: orbit about the movers' median position, starting
     // from the middle input camera, rotated az about that camera's up axis and el upwards, at zoom x its distance; 38 deg vfov
     const mid = view.from === 'last' && meta.T_ctx ? meta.T_ctx - 1 : Math.floor((meta.T_ctx ?? T) / 2), ctr = new THREE.Vector3(), deq = (q, i) => lo.getComponent(i) + ((q / 32767) * 0.5 + 0.5) * hi.clone().sub(lo).getComponent(i);
     const med = (key, n, i0 = 0) => {   // per-axis median of a quantised layer (subsampled), points i0 .. i0 + n

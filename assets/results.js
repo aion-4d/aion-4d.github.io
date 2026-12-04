@@ -41,10 +41,9 @@
       ['Panoptic Studio', { 'Constant velocity': 86.5, 'Video gen. + tracking': 78.9, MolmoMotion: 86.9, MotionForesight: 80.2, [AION]: 34.5 }]] } },
     { t: 'Long-video tracking', m: '3D-AJ', up: true, u: '', note: 'aligned: one median scale per sequence', badge: 'Aligned', src: 'PointOdyssey, 1,149–4,325 frames; also fastest (13.3 vs ≤ 7.9 FPS)', rows: { all: [
       ['PointOdyssey', { [CT3W]: 5.1, Point4D: 1.0, [TEW]: 2.9, [AION]: 5.8 }]] }, extra: { cols: ['3D-AJ', 'APD<sub>3D</sub>', 'OA', 'FPS'], v: { [CT3W]: [5.1, 9.6, 62.0, 7.9], Point4D: [1.0, 2.4, 60.4, 7.5], [TEW]: [2.9, 6.1, 63.2, 2.2], [AION]: [5.8, 12.0, 73.4, 13.3] } } },
-      // table only: the paper's other columns (Tab. long_horizon_tracking; all higher is better)
-      // (CT3W row pending the intrinsics rescore, see /workspace/HANDOFF_cotracker_omega_intrinsics_bug.md)
+      // table only: the paper's other columns (long-horizon tracking table; all higher is better)
     { t: 'Continuous-time depth', m: 'AbsRel', up: false, u: '', note: 'aligned: median scale per clip', badge: 'Aligned', rows: {
-      // aligned only (user): paper Fig. 5c (figures/data/lidar_time_all.csv), median scale per clip, per 25 ms offset bin from the nearest frame
+      // aligned only: paper Fig. 5c, median scale per clip, per 25 ms offset bin from the nearest frame
       all: [['0–25 ms', { [AION]: .1449, 'VGGT-Ω': .1633, 'VGGT-Ω + ego-motion comp.': .1638, DA3: .2399, 'DA3 + ego-motion comp.': .2421 }],
                 ['25–50 ms', { [AION]: .1462, 'VGGT-Ω': .1713, 'VGGT-Ω + ego-motion comp.': .1713, DA3: .2491, 'DA3 + ego-motion comp.': .2455 }],
                 ['50–75 ms', { [AION]: .1475, 'VGGT-Ω': .1777, 'VGGT-Ω + ego-motion comp.': .1724, DA3: .2600, 'DA3 + ego-motion comp.': .2626 }],
