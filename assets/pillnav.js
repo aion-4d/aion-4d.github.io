@@ -7,7 +7,6 @@
     { pills: '#mqclips button', host: '.mq-stage', row: 'mqclips' },
     { pills: '#fctabs .tab', host: '#fcvid', row: 'fctabs' },
     { pills: '#tctabs .tab', host: '#tcvid', row: 'tctabs' },
-    { pills: '#lgtabs .tab', host: '#lgvid', row: 'lgtabs' },
     { pills: '#scenes .scene', host: '#viewer', row: 'scenes' },
     { pills: '#nmtabs .nm-task', host: '#nmchart', row: 'nmtabs' },
   ];
@@ -43,7 +42,7 @@
   }
 
   // draggable timelines: the first time each bar is in view, its handle pulses three times (stops at once on first touch)
-  for (const [bar, knob] of [['mqbar', '#mqtgt'], ['lsbar', '#lsmk'], ['fcbar', '#fcknob'], ['tcbar', '#tcknob'], ['lgbar', '#lgknob']]) {
+  for (const [bar, knob] of [['mqbar', '#mqtgt'], ['lsbar', '#lsmk'], ['fcbar', '#fcknob'], ['tcbar', '#tcknob'], ['tsbar', '#tsknob']]) {
     const b = document.getElementById(bar); if (!b) continue; const k = b.querySelector(knob); if (!k) continue;
     let nt = 0; new IntersectionObserver((es, o) => { clearTimeout(nt); if (es[0].isIntersecting) nt = setTimeout(() => { o.disconnect(); k.classList.add('nudge'); }, 700); }, { threshold: 1 }).observe(b);
     b.addEventListener('pointerdown', () => k.classList.remove('nudge'), { once: true });

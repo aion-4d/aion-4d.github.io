@@ -213,13 +213,14 @@ export class Viewer4D {
       }
       for (let q = 0; q < Q; q++) {
         const ch = byTime ? BLUE : hsv(hue[q]);
-        for (let t = 0; t + 1 < T; t++) {
-          const c = t + 1 >= TC ? ORANGE : ch;
-          const both = tv[q * T + t] && tv[q * T + t + 1];
-          if (!both && !(this.opts.occ && bridge[q * T + t])) continue;   // opts.occ: bridge hidden stretches between the first and last visible frame
-          const a = (q * T + t) * 3, b = a + 3;
+        const QS = Math.max(1, this.qstep || 1);   // qstep: one straight segment per shown query time (query-rate control), drawn if every step inside it is
+        for (let t = 0; t + 1 < T; t += QS) {
+          const t2 = Math.min(T - 1, t + QS), c = t2 >= TC ? ORANGE : ch; let ok = true;
+          for (let k = t; ok && k < t2; k++) ok = (tv[q * T + k] && tv[q * T + k + 1]) || (this.opts.occ && bridge[q * T + k]);   // opts.occ: bridge hidden stretches between the first and last visible frame
+          if (!ok) continue;
+          const a = (q * T + t) * 3, b = (q * T + t2) * 3;
           P.push(tp[a], tp[a + 1], tp[a + 2], tp[b], tp[b + 1], tp[b + 2]);
-          Cc.push(c.r, c.g, c.b, c.r, c.g, c.b); S.push(t + 1, t + 1);
+          Cc.push(c.r, c.g, c.b, c.r, c.g, c.b); S.push(t2, t2);
         }
       }
       const g = new THREE.InstancedBufferGeometry(), nS = S.length / 2, A = new Float32Array(nS * 3), B = new Float32Array(nS * 3), CI = new Float32Array(nS * 3), TI = new Float32Array(nS);
@@ -308,15 +309,16 @@ export class Viewer4D {
       else if (this.playing) { const p0 = this.t, c = (this.meta.T_ctx ?? 0) - 1; this.t += dt * this.meta.fps * this.speed;
         if (this.opts.cutHold && c > 0 && p0 < c && this.t >= c) { this.t = c; this.hold = this.opts.cutHold; }
         if (this.t > T - 1 + (this.opts.endHold != null ? this.opts.endHold * this.meta.fps : 0.6)) this.t = 0; }   // opts.endHold: seconds held on the last frame
+      const qs = this.qstep || 1, tq = qs > 1 ? Math.floor(this.t / qs + 1e-6) * qs : this.t;   // qstep: show only every qs-th query time (query-rate control)
       const fut = this.meta.T_ctx != null && this.t > this.meta.T_ctx - 1 + 1e-3;
       if (this.crowd) { const u = this.crowd.material.uniforms; const fr = this.opts.fut === 'freeze'; u.uTint.value = fut && !fr ? 0.7 : 0; if (this.meta.perframe) u.uPx.value = (this.meta.px_world_mv || this.meta.px_world) * (this.opts.mvScale || 1) * (fut && !fr ? 1.6 : 1); }   // opts.mvScale: larger mover discs (small objects read as solid) if (this.heads) this.heads.material.uniforms.uFut.value = fut ? 1 : 0;   // forecast movers: tinted, larger discs (sparser); 'freeze': as last seen
-      const f = Math.min(T - 1, Math.floor(this.t));
-      const ts = this.meta.tsub || 1, fd = Math.min(this.meta.dyn_off.length - 2, Math.round(Math.min(this.t, T - 1) * ts));   // dense movers at in-between times
+      const f = Math.min(T - 1, Math.floor(tq));
+      const ts = this.meta.tsub || 1, fd = Math.min(this.meta.dyn_off.length - 2, Math.round(Math.min(tq, T - 1) * ts));   // dense movers at in-between times
       const a = this.meta.dyn_off[fd], b = this.meta.dyn_off[fd + 1];
       this.dyn.geometry.setDrawRange(a, b - a);
       if (this.crowd) { const co = this.meta.crowd_off, fz = this.opts.fut === 'freeze' && this.meta.T_ctx != null ? Math.min(f, this.meta.T_ctx - 1) : f, k = Math.min(co.length - 2, Math.floor(fz / (this.meta.crowd_every || 8))); this.crowd.geometry.setDrawRange(co[k], co[k + 1] - co[k]); }   // opts.fut 'freeze': past the last frame the movers stay as last seen; only the tracks go on
-      if (this.tracks && this.trk) { const tt = Math.min(this.t, T - 1), tu = this.tracks.material.uniforms;   // trkWin [a, b]: draw each track between times a and b (method block: t_src..t_tgt)
-        if (this.trkWin) { tu.uTime.value = Math.max(this.trkWin[0], this.trkWin[1]); tu.uTrail.value = Math.abs(this.trkWin[1] - this.trkWin[0]) + 1e-3; } else { tu.uTime.value = tt; tu.uTrail.value = this.opts.trail ?? Math.min(10, T); }
+      if (this.tracks && this.trk) { const tt = Math.min(tq, T - 1), tu = this.tracks.material.uniforms;   // trkWin [a, b]: draw each track between times a and b (method block: t_src..t_tgt)
+        if (this.trkWin) { tu.uTime.value = Math.max(this.trkWin[0], this.trkWin[1]); tu.uTrail.value = Math.abs(this.trkWin[1] - this.trkWin[0]) + 1e-3; } else { tu.uTime.value = tt; tu.uTrail.value = Math.max(this.opts.trail ?? Math.min(10, T), 2.5 * qs); }   // sparse query rate: at least two segments of trail
         const TK = this.trk.T, tk = Math.min(tt, TK - 1);   // track set length (the 'first' set covers the context only)
         const hp = this.heads.geometry.attributes.position, hv = this.heads.geometry.attributes.vis, Q = this.trk.Q, t0 = Math.floor(tk), t1 = Math.min(TK - 1, t0 + 1), fr = tk - t0, tp = this.trk.pos, tv = this.trk.vis;
         for (let q = 0; q < Q; q++) { const a = (q * TK + t0) * 3, b = (q * TK + t1) * 3, v1 = this.opts.occ || tv[q * TK + t1] ? fr : 0;
