@@ -809,8 +809,18 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
 .ls-bar { cursor: grab; touch-action: none; }
 .ls-bar::before { content: ""; position: absolute; inset: -12px -8px; }   /* a finger-sized hit area round the thin bar */
 .ls-bar.drag { cursor: grabbing; }
+.ls-mk { transition: transform .15s ease; }
+@media (hover: hover) { .ls-bar:hover { background: #e4e6eb; } .ls-bar:hover .ls-mk { transform: scale(1.18); } }   /* standard slider feedback: draggable */
+.ls-bar.drag .ls-mk, .ls-bar:focus-visible .ls-mk { transform: scale(1.18); }
 .ls-bar:focus-visible { outline: 2px solid #4a7fd6; outline-offset: 6px; }
 .ls-stage { cursor: pointer; }
-.ls-ctl { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
-.ls-ctl .icon { flex: none; }
-.ls-hint { font-size: 13px; color: var(--muted); }
+/* the one play/pause sits on the scrubber line, centred in the gap between the two panels (stacked on phones: left of the first bar) */
+.ls-pair { column-gap: 60px; }
+.ls-row { position: relative; margin-top: 14px; }
+.ls-row .ls-bar { margin-top: 0; }
+.ls-row .icon { position: absolute; top: 50%; right: -47px; margin-top: -17px; }   /* 30px (half the gap) + 17px (half the button) past the cell */
+@media (max-width: 760px) {
+  .ls-row { display: flex; align-items: center; gap: 10px; margin: 8px 6px 0 0; }
+  .ls-row .ls-bar { flex: 1; margin: 0 0 0 6px; } .ls-row .icon { position: static; flex: none; margin: 0; order: -1; }
+  .ls-cell:first-child .ls-ticks { margin-left: 50px; }   /* the ticks line up with the shortened bar */
+}

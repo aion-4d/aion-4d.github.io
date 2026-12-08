@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=170">
+<link rel="stylesheet" href="assets/style.css?v=171">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -119,8 +119,8 @@
         <div class="ls-pair">
           <figure class="ls-cell">
             <div class="ls-stage"><canvas id="lscvA" aria-label="A spinning LiDAR's returns landing column by column, each at its own time"></canvas></div>
-            <div class="ls-bar" id="lsbar" role="slider" tabindex="0" aria-label="Scrub both panels"><canvas id="lshist"></canvas><div class="ls-span" id="lsspan"></div><div class="ls-img" id="lsimg"></div>
-              <div class="ls-mk" id="lsmk"></div></div>
+            <div class="ls-row"><div class="ls-bar" id="lsbar" role="slider" tabindex="0" aria-label="Scrub both panels"><canvas id="lshist"></canvas><div class="ls-span" id="lsspan"></div><div class="ls-img" id="lsimg"></div>
+              <div class="ls-mk" id="lsmk"></div></div><button class="icon" id="lsplay" aria-label="Pause"></button></div>
             <div class="fcticks ls-ticks"><span id="lst0">image time</span><span id="lst1"></span></div>
             <figcaption class="ls-cap">Training: raw LiDAR returns, each at its own time</figcaption>
           </figure>
@@ -132,7 +132,6 @@
             <figcaption class="ls-cap">Inference: any query pattern, from raw sweep to dense depth image</figcaption>
           </figure>
         </div>
-        <div class="ls-ctl"><button class="icon" id="lsplay" aria-label="Pause"></button><span class="ls-hint">Click a panel to pause · drag either marker to scrub both</span></div>
       </div>
       <h3 class="subh" id="fccompare">3D track forecasting</h3>
       <p class="lede">Queried past the last frame, Aion forecasts where any pixel will move in 3D, outperforming <a href="#results" data-task="3D track forecasting">dedicated forecasting methods</a>. The future 3D tracks are shown projected into the video.</p>
