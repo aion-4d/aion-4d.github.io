@@ -445,7 +445,7 @@ video.mq-enc.dissolve { background: transparent; }
 /* keep the orange outline at full strength: it moves from the faded video onto the figure */
 .cmpin.fut { border-radius: 8px; box-shadow: inset 0 0 0 2px var(--beyond); }
 .cmpin.fut video, .cmpin.fut canvas { border-color: transparent; }
-.cmpin.fut::after { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; border: 2px solid var(--beyond); border-radius: 8px; pointer-events: none; }
+.cmpin.fut::after { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; border: 2px dashed var(--beyond); border-radius: 8px; pointer-events: none; }
 .cmpin.fut { box-shadow: none; }
 /* nav jumps: land each section title ~20 px below the sticky header (53 px) */
 main section[id], #results, #numbers { scroll-margin-top: 73px; }
@@ -598,7 +598,7 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 .tcth .thcap { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.8); white-space: nowrap; pointer-events: none; }
 .tcth:not(.fut) .thcap { display: none; }
 .tcth.fut video, .tcth.fut canvas { opacity: .5; filter: saturate(.35); border-color: transparent; }
-.tcth.fut::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--beyond); border-radius: 8px; pointer-events: none; }
+.tcth.fut::after { content: ""; position: absolute; inset: 0; border: 2px dashed var(--beyond); border-radius: 8px; pointer-events: none; }
 .tcth.noin canvas, .tcth.noin .thcap { visibility: hidden; } .tcth.on.noin img { visibility: visible; }   /* How it works: no frame yet */
 @media (max-width: 640px) { .tcthumbs { gap: 8px; } .tcth { flex: 1 1 0; width: auto; min-width: 0; } .tcth.on { flex-grow: 1.25; } }   /* phones: three in one row */
 /* How it works header: only the Encode / Query steps */
@@ -659,3 +659,148 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 .gthumbs .tcth { flex: none; width: 104px; } .gthumbs .tcth.on { width: 136px; }
 .gthumbs > canvas { display: none; }
 @media (max-width: 640px) { .gthumbs .tcth { flex: none; width: 84px; } .gthumbs .tcth.on { width: 112px; } }
+
+/* How it works fits one screen: the clip picker sits at the right end of the panel's top row (beside Encode / Query) */
+/* timeline layout: stage | 20 | frame strip | stems | bar | ticks, with the t_tgt label (above the bar) and the t_src label (below)
+   each clearing their neighbours by the same ~10 px; each stem ends on the bar line at its frame's time */
+.mq-tl { margin-top: 18px; }
+.mq-frames { margin-top: 2px; height: 34px; }
+.mq-bar { margin-top: 36px; }
+.mq-fr::after { display: block; height: var(--stem); background: #d3d7de; }
+.mq-fr { --stem: 46.4px; } .mq-fr.cur { --stem: 47.4px; }   /* frame bottom (inside the border) to the bar line; the outlined frame's border is 1 px thicker */
+.mq .fcticks { margin-top: 34px; }
+.mq { padding-bottom: 16px; }
+@media (min-width: 641px) { .mq-tl > #mqplay { margin-top: 21px; } }   /* centred on the bar line */
+/* Encode: no query head and no fill; each landed frame's stem ends in a dot on the line (the input timestamps the encoder has taken in) */
+.mq-frames.enc .mq-fr::before { content: ""; position: absolute; left: 50%; top: calc(100% + var(--stem)); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; border: 2px solid var(--at); box-sizing: border-box; z-index: 1; }
+
+@media (max-width: 640px) { .mq-fr { width: 32px; top: 14.6px; } }   /* phones: 7 frames fit side by side; same bottom line, so the stems still end on the bar */
+
+/* ---- hero (horse teaser): the video's 3D part (its baked frame band is cropped off), and the timeline redrawn in the page's scrubber
+   style: the input frames sit at their times above the bar (stems + a dot on the line), the withheld future frame at the end with a dashed
+   orange outline; frames appear as the head reaches them. hero.js sets --p from the video time and .fut past the last input frame. ---- */
+.hh { --cw: min(136px, 18.4%); }
+.hh-stage { position: relative; aspect-ratio: 1600 / 412; overflow: hidden; background: #fff; }
+.hh-stage video { width: 100%; height: auto; margin-top: calc(-38 / 1600 * 100%); border-radius: 0; background: #fff; }
+.hh-tl { position: relative; margin: 12px 11.7% 0; }   /* the original band's span, under the 3D content */
+.hh-frames { display: flex; justify-content: space-between; }
+.hh-fr { position: relative; flex: none; width: var(--cw); aspect-ratio: 196 / 108; border-radius: 6px; background: #f3f4f7; }
+.hh-fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; transform: scale(.96); transition: opacity .3s, transform .3s; }
+.hh-fr.on img { opacity: 1; transform: none; box-shadow: 0 0 0 1.5px var(--at); }
+.hh-fr.fut { background: #fdf3ea; } .hh-fr.fut.on { background: #fff; } .hh-fr.fut.on img { box-shadow: none; opacity: .5; filter: saturate(.35); }
+.hh-fr.fut::after { content: ""; position: absolute; inset: -1px; border: 1.5px dashed var(--beyond); border-radius: 7px; pointer-events: none; }
+.hh-fr::before { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 13px; background: #d3d7de; }   /* stem to the bar */
+/* as How it works: the bar runs from the first frame to the end (here the withheld future frame; card centres, so the head ends on it);
+   labels relative to the bar: the first from its start, 'last frame' centred on the cut, 'future' flush with its end. hero.js sets --cwp (card width, px) and --t */
+.hh-bar, .hh-ticks { margin-left: calc(var(--cwp, 136px) / 2); margin-right: calc(var(--cwp, 136px) / 2); }
+.hh-bar { --u: 25%; }
+.hh-bar { --t: 0; --p: calc(var(--t) * var(--u)); --sp: calc(3 * var(--u)); position: relative; height: 16px; margin-top: 5px; }
+.hh-bar::before { content: ""; position: absolute; left: 0; width: var(--sp); top: 7px; height: 2px; background: var(--line); border-radius: 1px; }
+.hh-bar::after { content: ""; position: absolute; left: var(--sp); right: 0; top: 7px; height: 2px; opacity: .8;
+  background: repeating-linear-gradient(90deg, var(--beyond) 0 7px, transparent 7px 12px); }
+.hh-bar .tl-f, .hh-bar .tl-g { z-index: 1; }
+.hh-head { position: absolute; z-index: 2; left: var(--p); top: 8px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--at); border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(20, 23, 28, .18); box-sizing: border-box; transition: border-color .15s; }
+.hh-bar.fut .hh-head { border-color: var(--beyond); }
+.hh-ticks { position: relative; height: 18px; margin-top: 6px; font-size: 12px; font-weight: 500; }
+.hh-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.hh-ticks .c-ctx { left: 0; transform: none; color: var(--at); } .hh-ticks .hh-last { left: 75%; color: var(--at); } .hh-ticks .c-fut { left: auto; right: 0; transform: none; color: var(--beyond); }   /* as How it works: context from the first frame, the cut named, the future */
+.hh-ticks em.lg { font-style: normal; }
+.hh-leg { margin-top: 14px; font-size: 13px; gap: 6px 18px; }
+@media (max-width: 640px) { .hh-tl { margin: 10px 0 0; } .hh-fr, .hh-fr img { border-radius: 4px; } .hh-ticks em.lg { display: none; } .hh-leg { font-size: 12px; gap: 4px 12px; } }
+/* How it works, two steps (Encode, Query): in Query the output chips switch their layers (all on by default) */
+.mq.isq .mq-outs span { cursor: pointer; user-select: none; transition: border-color .15s, color .15s, background .15s; }
+.mq.isq .mq-outs span:hover { border-color: #232323; }
+.mq-outs span.off { border-style: dashed; color: #b3b9c4; background: none; text-decoration: line-through; }
+.mq-outs span:focus-visible { outline: 2px solid var(--at); outline-offset: 2px; }
+
+/* How it works: no top row. The diagram's two stages are the step control (encoder = Encode, query pill / decoder = Query), the output
+   chips switch layers in Query; the clip picker sits under the panel like the other sections' pickers */
+.mq-body { margin-top: 0; }
+.mq-diag .sm { display: none; }
+.mq-stg { cursor: pointer; position: relative; transition: border-color .15s, background .15s, opacity .2s; }
+#mqenc:hover { border-color: #232323; }
+.mq-diag:has(.mq-qin:hover, #mqdec:hover) :is(.mq-qpill, #mqdec) { border-color: #232323; }   /* the query side lights up as one: the pill and the decoder pick the same step */
+.mq:not(.isq) .mq-diag:has(.mq-qin:hover, #mqdec:hover, .mq-outs:hover) :is(.mq-qpill, #mqdec, .mq-outs span) { border-color: #232323; color: #232323; }   /* in Encode a chip also goes to Query */
+.mq:not(.isq) .mq-diag:has(.mq-qin:hover, #mqdec:hover, .mq-outs:hover) :is(.mq-qin, #mqdec, .mq-outs, .mq-arrow:nth-last-child(2)) { opacity: 1; }
+.mq-stg:focus-visible { outline: 2px solid var(--at); outline-offset: 2px; }
+.mq-box.mq-stg { box-shadow: 0 1px 3px rgba(20, 23, 28, .10); }   /* raised: the two stages read as buttons, the representation box does not */
+.mq .mq-outs span { cursor: pointer; user-select: none; }
+.mq:not(.isq) .mq-qin, .mq:not(.isq) #mqdec, .mq:not(.isq) .mq-diag > .mq-arrow:nth-last-child(2), .mq:not(.isq) .mq-outs { opacity: .5; }   /* Encode: the query side waits */
+
+.mq-clips { margin-top: 14px; }
+@media (max-width: 760px) {   /* phones: the same diagram as one row above the viewer (short labels), still the control */
+  .mq-diag { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 0; min-height: 0; font-size: 11.5px; }
+  .mq-diag .lg { display: none; } .mq-diag .sm { display: inline; }
+  .mq-diag > .mq-box, .mq-diag > .mq-rep, .mq-diag > #mqenc, .mq-diag > #mqdec { flex: none; max-height: none; padding: 5px 8px; display: block; }
+  .mq-rep .mq-tok { display: none; } .mq-rep small { font-size: 11.5px; }
+  .mq-diag > .mq-arrow { width: 8px; height: 1.5px; margin: 0; flex: none; }
+  .mq-diag > .mq-arrow:nth-last-child(2) { display: none; }
+  .mq-qin { height: auto; padding: 0 8px; } .mq-qpill { padding: 3px 8px; font-size: 11.5px; } .mq-qin::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1.5px; }
+  .mq-diag > .mq-outs { flex: 1 0 100%; justify-content: center; gap: 6px; } .mq-outs span { flex: none; padding: 3px 12px; }
+  .mq-box.mq-stg:not(.lit)::after { display: none; }
+}
+/* How it works timeline: t_src's marker and label sit on t_tgt's row above the bar, underneath t_tgt: hidden while the two coincide, left
+   behind as t_tgt moves on; so no label row under the bar */
+.mq .fcticks { margin-top: 14px; }
+.mq-mk.src span { top: auto; bottom: 17px; }
+.mq-mk.src { z-index: 2; } .mq-mk.tgt { z-index: 3; }
+@media (min-width: 641px) { .mq-tl > #mqplay { margin-top: 40px; } }   /* re-centred on the bar line (no t_src label row any more) */
+/* hero: one-line tagline under the figure (the hook; the How it works lede gives the mechanism) */
+.hero .tagline { margin: 30px auto 0; max-width: 820px; font-size: 20px; line-height: 1.55; font-weight: 400; letter-spacing: -0.005em; color: var(--fg); text-align: center; text-wrap: balance; }
+.hero .tagline strong { font-weight: 600; }   /* regular weight like the page's text, one step above the 17 px ledes; only the name is bold */
+@media (max-width: 640px) { .hero .tagline { margin-top: 22px; font-size: 17px; } }
+.hero .tagline .tl2 { display: block; } .hero .tagline .tl2 > span { display: inline-block; }   /* second line after the comma; on phones it wraps only at phrase ends */
+.mq.isq #mqenc, .mq.isq .mq-diag > .mq-arrow:nth-child(2) { opacity: .5; } .mq.isq #mqenc:hover { opacity: 1; }   /* Query: the encoder waits, faded like the query side in Encode */
+@media (max-width: 560px) { .mq-tl { flex-wrap: nowrap; gap: 8px; } .mq-tlc { flex: 1 1 auto; } .mq-tl > #mqplay { margin-top: 40px; flex: none; } }   /* phone: play beside the timeline, as on desktop */
+@media (max-width: 560px) { .mq .fcticks #mqlast { transform: translateX(calc(-100% + 4px)); } }   /* phone: the bar is narrower beside the play button, so "last frame" ends at the cut instead of centring on it (clears "future") */
+/* "last frame" is the last input frame: blue like the input frames (grey is the legend's 'between frames'), on every timeline */
+#mqlast, #fctm { color: var(--at); }
+/* the withheld future frame, everywhere (hero card, clip thumbnails, comparison insets): the real frame faded (.5, saturate .35) in a dashed orange outline;
+   dashed = future, as on the timelines */
+/* How it works: the t_src / t_tgt pills are the handles on the bar (no circle, no label row above it); t_tgt on top, t_src left behind as it moves */
+.mq-mk, .mq-mk.src, .mq-mk.tgt, .mq-mk.tgt.fut { top: 8px; width: 0; height: 0; margin: 0; border: 0; background: none; }
+.mq-mk::after, .mq-mk.tgt::after { display: none; }
+.mq-mk span, .mq-mk.src span, .mq-mk.tgt span { top: 0; bottom: auto; left: 0; transform: translate(-50%, -50%); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 7px 4px; border: 1.5px solid currentColor; background: #fff; box-shadow: 0 1px 3px rgba(20,23,28,.14); }
+.mq-mk.tgt span { cursor: ew-resize; }
+.mq-bar:hover .mq-mk.tgt { transform: scale(1.08); }
+/* phones: comparison strips as a 2x2 grid (canvases drawn from the strip video, which stays playing but invisible) */
+.cmp { position: relative; } .cmpgrid { display: none; }
+@media (max-width: 640px) {
+  .cmp.g2 > video { position: absolute; top: 0; left: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  .cmp.g2 > .cmplab { display: none; }
+  .cmpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 6px; }
+  .cmpgrid figure { margin: 0; } .cmpgrid canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .cmpgrid span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--fg); }
+  .cmpgrid .ours { font-weight: 700; color: var(--at); }
+}
+/* temporal super-resolution: no blank start. The input side shows the first input frame until the sprite is drawn; "Loading 4D… n%" sits above the (white) GL canvas */
+#tsin { background-size: 100% 100%; background-repeat: no-repeat; }
+.tsr-load { z-index: 3; background: #fff; border-radius: 10px; }
+video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height (letterboxed only at the sides) */
+/* comparison strips: one control row under the panels. The clock (play + timeline) sits under "Aion (ours)" only, so its
+   context / future split cannot be read as a split between methods; the clip thumbnails fill the rest, right-aligned */
+.cmprow { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0.33%; align-items: center; margin-top: 12px; }
+.cmprow > .cmpbar { grid-column: 1; margin: 0; gap: 10px; min-width: 0; }
+.cmprow > .tcthumbs { grid-column: 2 / 5; justify-content: flex-end; margin: 0; }
+.cmprow .fcticks { font-size: 12px; }
+@media (max-width: 640px) { .cmprow { display: block; } .cmprow > .tcthumbs { justify-content: center; margin-top: 12px; } }
+/* play / pause: a light ring with a drawn glyph (bars or triangle, from aria-label) instead of a solid black disc with text glyphs */
+.icon { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid #d3d7de; background: #fff; color: #232323; font-size: 0; line-height: 0;
+  display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(20,23,28,.06); transition: border-color .15s; }
+.icon:hover { border-color: #232323; }
+.icon::before { content: ""; display: block; background: currentColor; }
+.icon[aria-label="Pause"]::before { width: 10px; height: 11px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px); }
+.icon[aria-label="Play"]::before { width: 10px; height: 12px; margin-left: 2px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@media (min-width: 641px) { .mq-tl > #mqplay { margin-top: 40px; } }   /* re-centred on the bar line for the 34 px button */
+@media (max-width: 560px) { .mq-tl > #mqplay { margin-top: 40px; } }
+.cmprow .cmpbar:has(.fcticks) > .icon { margin-top: -26px; }   /* centred on the bar line, not on bar + labels */
+/* clip pickers: one thumbnail size everywhere on desktop (How it works, forecasting, comparisons, gallery): 104 px, 136 px when selected */
+@media (min-width: 641px) { .tcth, .gthumbs .tcth { width: 104px; } .tcth.on, .gthumbs .tcth.on { width: 136px; } }
+/* strip control row: play + timeline take the width the picker leaves (its context / future split lands inside the second panel,
+   not on a panel boundary); the picker at the right, at the standard size */
+@media (min-width: 641px) {
+  .cmprow { display: flex; align-items: center; gap: 24px; }
+  .cmprow > .cmpbar { flex: 1 1 auto; }
+  .cmprow > .tcthumbs { flex: none; }
+}

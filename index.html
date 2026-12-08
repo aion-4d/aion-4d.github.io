@@ -6,11 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Aion: 4D in Continuous Time</title>
-<meta name="description" content="Aion encodes a timestamped video once and reconstructs, tracks, and forecasts any point at any time: at, between, and beyond the input frames.">
+<meta name="description" content="Aion encodes a timestamped video once and reconstructs, tracks, and forecasts any point on a continuous timeline, through the input frames and into the future.">
 <link rel="icon" href="media/fig/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aion-4d.github.io/">
+<meta property="og:title" content="Aion: Unified 4D Reconstruction, Tracking, and Forecasting in Continuous Time">
+<meta property="og:description" content="Aion encodes a timestamped video once and reconstructs, tracks, and forecasts any point on a continuous timeline, through the input frames and into the future.">
+<meta property="og:image" content="https://aion-4d.github.io/media/fig/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=156s">
+<link rel="stylesheet" href="assets/style.css?v=169c">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -37,14 +45,19 @@
       <a class="btn ghostbtn" href="#bibtex">BibTeX</a>
     </nav>
   </div>
-  <div class="hero-media wide">
-    <video class="hero-reel" src="media/hero/hero.mp4?v=1" poster="media/hero/hero.jpg?v=1" muted loop playsinline autoplay preload="auto"
-           aria-label="Aion's 4D reconstruction and 3D tracks on three videos, decoded at 30 Hz from frames given every 0.1 s"></video>
+  <div class="hero-media wide hh" id="hh">
+    <div class="hh-stage"><video id="hhvid" src="media/videos/teaser_clean.mp4?v=2" poster="media/videos/teaser_clean.jpg?v=2" muted loop playsinline autoplay preload="auto"
+           aria-label="Aion's 4D reconstruction, 3D tracks and camera poses of a show jump, queried at the input frames, between them, and beyond the last frame from one encoding"></video></div>
+    <div class="hh-tl" aria-hidden="true">
+      <div class="hh-frames">
+        <span class="hh-fr"><img src="media/videos/horse_f0.jpg" alt=""></span><span class="hh-fr"><img src="media/videos/horse_f1.jpg" alt=""></span><span class="hh-fr"><img src="media/videos/horse_f2.jpg" alt=""></span><span class="hh-fr"><img src="media/videos/horse_f3.jpg" alt=""></span><span class="hh-fr fut"><img src="media/videos/horse_f4.jpg?v=2" alt=""></span>
+      </div>
+      <div class="hh-bar"><i class="tl-f"></i><i class="tl-g"></i><b class="hh-head"></b></div>
+      <div class="hh-ticks"><span class="c-ctx"><em class="lg">timestamped </em>input frames</span><span class="hh-last">last frame</span><span class="c-fut">future</span></div>
+    </div>
+    <div class="legend hh-leg"><span><i class="dot rainbow"></i>at input frames</span><span><i class="dot" style="background:var(--between)"></i>between frames</span><span><i class="dot" style="background:var(--beyond)"></i>beyond the last frame</span></div>
   </div>
-  <div class="wrap">
-    <p class="lead"><strong>Aion</strong> encodes timestamped frames once, then locates points <span class="c-at">at</span>, <span class="c-between">between</span>, or <span class="c-beyond">beyond</span> them,
-    unifying 4D reconstruction, tracking, and forecasting in one query.</p>
-  </div>
+  <div class="wrap"><p class="tagline"><strong>Aion</strong> reconstructs 4D geometry and motion on a continuous timeline, <span class="tl2"><span>through the <span class="c-at">input frames</span></span> <span>and into the <span class="c-beyond">future</span>.</span></span></p></div>
 </header>
 
 <main>
@@ -52,32 +65,22 @@
   <div class="band band-method">
   <section class="wrap" id="method">
     <h2>One query, any time</h2>
-    <p class="lede">Aion encodes a timestamped video, then queries it: where is pixel (u, v) from t<sub>src</sub> at t<sub>tgt</sub>? Both times are continuous, not frame indices: one query unifies 4D geometry at, between, and beyond the input frames.</p>
+    <p class="lede">Aion encodes a timestamped video once, then queries it: where is pixel (u, v) from time t<sub>src</sub> at time t<sub>tgt</sub>? Both are real-valued times, not frame indices, so one query unifies 4D reconstruction, tracking, and forecasting.</p>
     <div class="mq" id="mq">
-      <div class="mq-top"><div class="mq-head"></div>   <!-- the clip picker is the thumbnail strip under the panel -->
-        <div class="mq-steps">
-          <button class="mq-step on" data-m="enc">Encode</button><span class="mq-link"></span>
-          <div class="mq-group"><span class="mq-glabel">Query</span>
-            <button class="mq-step" data-m="pts">Points &amp; poses</button>
-            <button class="mq-step" data-m="trk">Tracks</button>
-            <button class="mq-step fut" data-m="fc">Forecast</button>
-          </div>
-        </div>
-      </div>
       <div class="mq-body">
         <div class="mq-diag">
-          <div class="mq-box" id="mqenc">Continuous-time<br>scene encoder</div>
+          <div aria-label="Encode: the input frames arrive" class="mq-box mq-stg" id="mqenc" data-m="enc" role="button" tabindex="0"><span class="lg">Continuous-time<br>scene encoder</span><span class="sm">Encoder</span></div>
           <div class="mq-arrow"></div>
-          <div class="mq-rep"><div class="mq-tok"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>4D scene representation</small></div>
-          <div class="mq-qin"><span class="mq-qpill" id="mqq">+ query (u, v, t<sub>src</sub>, t<sub>tgt</sub>)</span></div>   <!-- the query enters the decoder -->
-          <div class="mq-box" id="mqdec">Decoder</div>
+          <div class="mq-rep"><div class="mq-tok"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small><span class="lg">4D scene representation</span><span class="sm">4D scene</span></small></div>
+          <div class="mq-qin"><span aria-label="Query: decode points, poses and tracks at any time" class="mq-qpill mq-stg" id="mqq" data-m="q" role="button" tabindex="0">+ query<span class="lg"> (u, v, t<sub>src</sub>, t<sub>tgt</sub>)</span></span></div>   <!-- the query enters the decoder -->
+          <div aria-label="Query: decode points, poses and tracks at any time" class="mq-box mq-stg" id="mqdec" data-m="q" role="button" tabindex="0">Decoder</div>
           <div class="mq-arrow"></div>
           <div class="mq-outs"><span data-o="poses">poses</span><span data-o="points">points</span><span data-o="tracks">tracks</span></div>
         </div>
         <div class="mq-right">
         <div class="mq-stage">
           <video class="mq-enc" id="mqencv" muted playsinline preload="auto" aria-label="Input frames arriving"></video>
-          <div class="viewer mq-viewer" id="mqv" hidden><div class="hint">Drag to orbit · scroll to zoom</div><div class="loading" id="mqloading"><span>Loading scene…</span><div class="bar"><i id="mqlbar"></i></div></div><div class="hint">Drag to orbit · scroll to zoom</div></div>
+          <div class="viewer mq-viewer" id="mqv" hidden><div class="hint">Drag to orbit · click, then scroll to zoom</div><div class="loading" id="mqloading"><span>Loading scene…</span><div class="bar"><i id="mqlbar"></i></div></div><div class="hint">Drag to orbit · click, then scroll to zoom</div></div>
         </div>
         </div>
       </div>
@@ -85,13 +88,13 @@
         <button class="icon" id="mqplay" aria-label="Pause">&#10074;&#10074;</button>
         <div class="mq-tlc">
           <div class="mq-frames" id="mqframes"></div>
-          <div class="mq-bar" id="mqbar" title="Drag t_tgt"><div class="mq-ctx" id="mqctx"></div><div class="mq-cut" id="mqcut"></div><i class="tl-f"></i><i class="tl-g"></i>
+          <div aria-label="Drag t_tgt" class="mq-bar" id="mqbar"><div class="mq-ctx" id="mqctx"></div><div class="mq-cut" id="mqcut"></div><i class="tl-f"></i><i class="tl-g"></i>
             <div class="mq-mk src" id="mqsrc"><span>t<sub>src</sub></span></div><div class="mq-mk tgt" id="mqtgt"><span>t<sub>tgt</sub></span></div></div>
-          <div class="fcticks"><span class="c-ctx">context<em class="lg">: timestamped input frames</em></span><span id="mqlast">last frame</span><span class="c-fut">future</span></div>
+          <div class="fcticks"><span class="c-ctx"><em class="lg">timestamped </em>input frames</span><span id="mqlast">last frame</span><span class="c-fut">future</span></div>
         </div>
       </div>
     </div>
-    <div class="tcthumbs mq-clips" id="mqclips" role="group" aria-label="Clip">   <!-- clip picker, under the whole panel; the selected one holds the input inset (frame at t_tgt); clips without data are hidden --><button type="button" class="tcth" data-c="skate-park" title="Skate park" aria-label="Skate park"><img src="media/videos/mqin_skate-park.jpg" alt=""><canvas id="mqin" width="240" height="135"></canvas><span class="thcap" id="mqincap">input</span></button><button type="button" class="tcth" data-c="parkour" title="Parkour" aria-label="Parkour"><img src="media/videos/mqin_parkour.jpg" alt=""></button><button type="button" class="tcth" data-c="car-roundabout" title="Car roundabout" aria-label="Car roundabout"><img src="media/videos/mqin_car-roundabout.jpg" alt=""></button></div>
+    <div class="tcthumbs mq-clips" id="mqclips" role="group" aria-label="Clip">   <!-- clip picker under the panel, like the other sections; the selected one holds the input inset (frame at t_tgt); clips without data are hidden --><button type="button" class="tcth" data-c="skate-park" aria-label="Skate park"><img src="media/videos/mqin_skate-park.jpg" alt=""><canvas id="mqin" width="240" height="135"></canvas><span class="thcap" id="mqincap">input</span></button><button type="button" class="tcth" data-c="parkour" aria-label="Parkour"><img src="media/videos/mqin_parkour.jpg" alt=""></button><button type="button" class="tcth" data-c="car-roundabout" aria-label="Car roundabout"><img src="media/videos/mqin_car-roundabout.jpg" alt=""></button></div>
   </section>
   </div>
 
@@ -99,20 +102,20 @@
   <section class="plain" id="tsr">
     <div class="wrap">
       <h2>Continuous-time geometry and motion</h2>
-      <p class="lede">Aion&rsquo;s understanding of the world is not limited to the moments a camera happens to capture.</p>
+      <p class="lede">Aion&rsquo;s understanding of the world is not limited to the moments a camera happens to capture. It can be queried between frames at any rate, at asynchronous sensors&rsquo; native timestamps, and into the future.</p>
       <h3 class="subh" id="sparse">Temporal super-resolution</h3>
-      <p class="lede">From one frame every 0.4&nbsp;s, Aion reconstructs the scene at any rate, here up to 30&nbsp;Hz. Encoding a long video sparsely and querying it densely gives state-of-the-art <a href="#results" data-task="Long-video 3D tracking">long-video 3D tracking</a> in one forward pass.</p>
+      <p class="lede">Queried between input frames given every 0.4&nbsp;s, Aion reconstructs the scene at any rate, here up to 30&nbsp;Hz. Encoding sparsely and querying densely gives state-of-the-art <a href="#results" data-task="Long-video 3D tracking">long-video 3D tracking</a> in one forward pass.</p>
       <div class="tsr2" id="tsr2" data-scene="scenes/tsr_wo30772_k4s6" data-maxhz="30">
         <div class="tsr-pair">
-          <figure class="tsr-cell tsr-in"><canvas id="tsin" width="640" height="360"></canvas>
+          <figure class="tsr-cell tsr-in"><canvas id="tsin" width="640" height="360" style="background-image: url(scenes/tsr_wo30772_k4s6/poster.jpg)"></canvas>
             <figcaption><span>What Aion sees: a frame every <span id="tsgap">0.4</span>&nbsp;s</span><span class="tsr-spd">0.5&times; speed</span></figcaption></figure>
-          <figure class="tsr-cell"><div id="tsv" class="tsr-view"><div class="hint">Drag to orbit · scroll to zoom</div><div class="tsr-load" id="tsload">Loading 4D&hellip;</div></div>
+          <figure class="tsr-cell"><div id="tsv" class="tsr-view"><div class="hint">Drag to orbit · click, then scroll to zoom</div><div class="tsr-load" id="tsload">Loading 4D&hellip;</div></div>
             <figcaption class="tsr-ctl"><span class="tsr-ql">Queried at</span><span class="tsr-sw"><input type="range" id="tsq" class="tsr-slider" min="0" max="1000" step="1" value="1000" aria-label="Query rate"><span class="tsr-stops" id="tsstops"></span></span></figcaption></figure>
         </div>
       </div>
       <h3 class="subh" id="between">Learning from asynchronous sensors</h3>
-      <p class="lede">A spinning LiDAR captures each return at its own time, so its depth edges <span class="edge-sw pink" aria-label="pink"></span> are offset from the image edges <span class="edge-sw white" aria-label="white"></span>. Trained on each raw return at its own time, with no motion compensation, Aion models ego and object motion internally and predicts <a href="#results" data-task="Continuous-time depth">depth along any ray at any time</a>, including dense depth aligned with the image.</p>
-      <div class="ls" id="ls" title="Real LiDAR returns (Waymo Open), each return's time inferred from its vehicle pose; the pink edges' motion is illustrative. Depth: log scale, 10–28 m.">
+      <p class="lede">A spinning LiDAR captures each return at its own time, so its depth edges <span class="edge-sw pink" aria-label="pink"></span> are offset from the image edges <span class="edge-sw white" aria-label="white"></span>. Continuous-time queries let Aion learn from raw returns without motion compensation, modeling ego and object motion internally to predict <a href="#results" data-task="Continuous-time depth">depth along any ray at any time</a>, including dense depth at the image time.</p>
+      <div class="ls" id="ls">
         <div class="ls-pair">
           <figure class="ls-cell">
             <div class="ls-stage"><canvas id="lscvA" aria-label="A spinning LiDAR's returns landing column by column, each at its own time"></canvas></div>
@@ -131,20 +134,19 @@
         </div>
       </div>
       <h3 class="subh" id="fccompare">3D track forecasting</h3>
-      <p class="lede">Queried past the last frame, Aion forecasts how points will move in 3D, <a href="#results" data-task="3D track forecasting">outperforming specialized methods</a>.</p>
+      <p class="lede">Queried past the last frame, Aion forecasts where any pixel will move in 3D, outperforming <a href="#results" data-task="3D track forecasting">dedicated forecasting methods</a>. The future 3D tracks are shown projected into the video.</p>
       <div class="cmp">
-        <video id="fcvid" class="lazy" muted loop playsinline preload="none" poster="media/videos/fcrow_drive.jpg" data-src="media/videos/fcrow_drive.mp4?v=m2"></video>
-        <div class="cmplab"><span class="ours">Aion (ours)</span><span>Ground truth</span><span>MolmoMotion</span><span>MotionForesight</span></div>
-        <div class="cmpbar">
+        <video id="fcvid" class="lazy" muted loop playsinline preload="none" poster="media/videos/fcrow_drive.jpg?v=m3" data-src="media/videos/fcrow_drive.mp4?v=m3"></video>
+        <div class="cmplab"><span class="ours">Aion (ours)</span><span>MolmoMotion</span><span>MotionForesight</span><span>Ground truth</span></div>
+        <div class="cmprow"><div class="cmpbar">
           <button class="icon" id="fcplay" aria-label="Pause">&#10074;&#10074;</button>
           <div class="cmptl">
-            <div class="fcbar" id="fcbar" title="Drag to scrub"><div class="fcobs" id="fcobs"></div><i class="tl-f"></i><i class="tl-g"></i><div class="fcknob" id="fcknob"></div></div>
-            <div class="fcticks"><span class="c-ctx">context</span><span id="fctm">last frame</span><span class="c-fut">future</span></div>
+            <div aria-label="Drag to scrub" class="fcbar" id="fcbar"><div class="fcobs" id="fcobs"></div><i class="tl-f"></i><i class="tl-g"></i><div class="fcknob" id="fcknob"></div></div>
+            <div class="fcticks"><span class="c-ctx"><em class="lg">timestamped </em>input frames</span><span id="fctm">last frame</span><span class="c-fut">future</span></div>
           </div>
         </div>
+        <div class="tcthumbs" id="fctabs" role="group" aria-label="Clip"><button type="button" class="tcth on" data-v="drive" aria-label="DriveTrack: passing car"><img src="media/videos/fcin_drive.jpg" alt=""><video id="fcin" muted loop playsinline preload="metadata" poster="media/videos/fcin_drive.jpg" src="media/videos/fcin_drive.mp4?v=m2"></video><span class="thcap" id="fcincap">input</span></button><button type="button" class="tcth" data-v="adt" aria-label="ADT: picking up a book"><img src="media/videos/fcin_adt.jpg" alt=""></button><button type="button" class="tcth" data-v="pstudio" aria-label="Panoptic Studio: gesturing"><img src="media/videos/fcin_pstudio.jpg" alt=""></button></div></div>
       </div>
-      <div class="tcthumbs" id="fctabs" role="group" aria-label="Clip"><button type="button" class="tcth on" data-v="drive" title="DriveTrack: passing car" aria-label="DriveTrack: passing car"><img src="media/videos/fcin_drive.jpg" alt=""><video id="fcin" muted loop playsinline preload="metadata" poster="media/videos/fcin_drive.jpg" src="media/videos/fcin_drive.mp4?v=m2"></video><span class="thcap" id="fcincap">input</span></button><button type="button" class="tcth" data-v="adt" title="ADT: picking up a book" aria-label="ADT: picking up a book"><img src="media/videos/fcin_adt.jpg" alt=""></button><button type="button" class="tcth" data-v="pstudio" title="Panoptic Studio: gesturing" aria-label="Panoptic Studio: gesturing"><img src="media/videos/fcin_pstudio.jpg" alt=""></button></div>
-      <p class="cap">3D forecasts are projected into the video for visualization.</p>
     </div>
   </section>
 
@@ -159,7 +161,7 @@
       <div id="pane-scene">
         <div class="viewer" id="viewer">
           <div class="loading" id="loading"><span>Loading scene…</span><div class="bar"><i id="lbar"></i></div></div>
-          <div class="hint">Drag to orbit · scroll to zoom</div>
+          <div class="hint">Drag to orbit · click, then scroll to zoom</div>
         </div>
         <div class="controls">
           <button id="play" class="icon" aria-label="Pause">❚❚</button>
@@ -177,12 +179,12 @@
     <div class="cmp">
       <video id="tcvid" class="lazy" muted loop playsinline preload="none" poster="media/videos/trkrow_kite.jpg" data-src="media/videos/trkrow_kite.mp4?v=m4"></video>
         <div class="cmplab"><span class="ours">Aion (ours)</span><span>CoTracker3 + VGGT-Ω</span><span>SpatialTrackerV2</span><span>4RC</span></div>
-      <div class="cmpbar">
+      <div class="cmprow"><div class="cmpbar">
         <button class="icon" id="tcplay" aria-label="Pause">&#10074;&#10074;</button>
-        <div class="cmptl"><div class="fcbar plain" id="tcbar" title="Drag to scrub"><div class="fcobs" id="tcprog"></div><div class="fcknob" id="tcknob"></div></div></div>
+        <div class="cmptl"><div aria-label="Drag to scrub" class="fcbar plain" id="tcbar"><div class="fcobs" id="tcprog"></div><div class="fcknob" id="tcknob"></div></div></div>
       </div>
+        <div class="tcthumbs" id="tctabs" role="group" aria-label="Clip"><button type="button" class="tcth on" data-v="kite" aria-label="Kite surf"><img src="media/videos/trkin_kite.jpg" alt=""><video id="tcin" muted loop playsinline preload="metadata" poster="media/videos/trkin_kite.jpg" src="media/videos/trkin_kite.mp4?v=m4"></video></button><button type="button" class="tcth" data-v="glider" aria-label="Paragliding"><img src="media/videos/trkin_glider.jpg" alt=""></button><button type="button" class="tcth" data-v="drive" aria-label="Overtaking car"><img src="media/videos/trkin_drive.jpg" alt=""></button></div></div>
     </div>
-    <div class="tcthumbs" id="tctabs" role="group" aria-label="Clip"><button type="button" class="tcth on" data-v="kite" title="Kite surf" aria-label="Kite surf"><img src="media/videos/trkin_kite.jpg" alt=""><video id="tcin" muted loop playsinline preload="metadata" poster="media/videos/trkin_kite.jpg" src="media/videos/trkin_kite.mp4?v=m4"></video></button><button type="button" class="tcth" data-v="glider" title="Paragliding" aria-label="Paragliding"><img src="media/videos/trkin_glider.jpg" alt=""></button><button type="button" class="tcth" data-v="drive" title="Overtaking car" aria-label="Overtaking car"><img src="media/videos/trkin_drive.jpg" alt=""></button></div>
   </section>
   </div>
 
@@ -212,23 +214,24 @@
   </section>
 </main>
 <script src="assets/lidar.js?v=44" defer></script>
-<script src="assets/results.js?v=46" defer></script>
+<script src="assets/results.js?v=47" defer></script>
 <script src="assets/pillnav.js?v=10" defer></script>
+<script src="assets/hero.js?v=5" defer></script>
 
 
 <script type="module">
-import { Viewer4D } from './assets/viewer.js?v=55';
+import { Viewer4D } from './assets/viewer.js?v=58';
 const SCENES = [   // [id, label, az, el, zoom, pad, centreMix, bg, pan]: default view fits the movers' path and the cameras (pad scales the margin), tuned per scene
-  // order: alternate kinds of motion so the opening scenes differ (crowd, crowd, animal, ...)
-  ['dancing', 'Dancing', 15, 15, 1.5, 0.8], ['breakdance', 'Breakdance', 15, 18, 1.5, 1.05], ['flamingo', 'Flamingo', 0, 20, 1.2, 0.85, 0], ['swing', 'Swing', -15, 12, 1.5, 1.1],
-  ['car-turn', 'Car turn', 25, 18, 1.5, 0.75], ['dance-twirl', 'Dance twirl', 15, 16, 1.2, 0.5, 0.3, 0.2], ['surf', 'Windsurf', 0, 15, 1.0, 0.45], ['soapbox', 'Soapbox', -40, 10, 1.5, 1.3, 0, 0, [-0.3, 0.04]],
-  ['hockey', 'Hockey', -20, 24, 1.0, 0.38, 0], ['motocross-bumps', 'Motocross', -22, 22, 0.7, 0.6, 0, 0, [-0.3, 0.2]], ['dogs-jump', 'Dogs', -15, 15, 1.5, 0.6], ['mbike-trick', 'Bike trick', 0, 15, 1.5, 0.8],
-  ['gold-fish', 'Goldfish', 0, 15, 1.5, 0.75],
+  // order (user's): dancing, flamingo, breakdance, car turn, cat; then alternating kinds of motion
+  ['dancing', 'Dancing', 15, 8, 1.2, 1.0, undefined, undefined, [0, 0.1]], ['flamingo', 'Flamingo', 0, 20, 1.2, 0.85, 0], ['breakdance', 'Breakdance', 15, 18, 1.5, 1.05], ['car-turn', 'Car turn', 25, 18, 1.5, 0.75],
+  ['cat', 'Cat', 15, 15, 1.5, 0.8], ['swing', 'Swing', -15, 12, 1.5, 1.1], ['surf', 'Windsurf', 0, 15, 1.0, 0.45], ['dogs-jump', 'Dogs', -15, 15, 1.5, 0.6],
+  ['dance-twirl', 'Dance twirl', 15, 16, 1.2, 0.5, 0.3, 0.2], ['motocross-bumps', 'Motocross', -22, 22, 0.7, 0.6, 0, 0, [-0.3, 0.2]], ['gold-fish', 'Goldfish', 0, 15, 1.5, 0.75], ['soapbox', 'Soapbox', -40, 10, 1.5, 1.3, 0, 0, [-0.3, 0.04]],
+  ['hockey', 'Hockey', -20, 24, 1.0, 0.38, 0], ['mbike-trick', 'Bike trick', 0, 15, 1.5, 0.8],
 ];
 // per-scene track depth offset (default 1.01: tracks just behind the surface, so they show as tails): thin subjects close to the
 // background (the fish) would hide their own tracks, so there they sit just in front (0.995) and show over the body
 const TRKPULL = { 'gold-fish': 0.995 };
-const SPEEDX = {};   // per-scene playback override (scene id -> speed), else the fps rule below
+const SPEEDX = { cat: 1 };   // cat: real time (a slowed cat reads as sluggish)   // per-scene playback override (scene id -> speed), else the fps rule below
 const $ = (id) => document.getElementById(id);
 let cur = SCENES[0];
 
@@ -248,22 +251,28 @@ const ui = {
 };
 const viewer = new Viewer4D($('viewer'), ui, { occ: true }); window.galViewer = viewer;   // debugging aid   // tracks drawn through occlusion (Aion predicts hidden points too)
 let loadedId = null;
+// warm a scene before it is clicked (hover / focus on its thumbnail, and the next one in the strip once the current one is in):
+// the browser's HTTP cache then serves the click (the viewer's no-cache fetch only revalidates). Skipped on Save-Data.
+const warmed = new Set(), warm = (id) => { if (!id || warmed.has(id) || navigator.connection?.saveData) return; warmed.add(id);
+  for (const f of ['meta.json', 'data.bin', 'frames.jpg']) fetch(`scenes/${id}/${f}`, { priority: 'low' }).catch(() => {}); };
 
 // one scene picker drives every tab
 function show() {   // the gallery is the 4D viewer only (the Depth / 2D tracks tabs were dropped)
   const [id, , az, el, zoom, pad, centreMix, bg, pan] = cur;
   viewer.playing = true; if (loadedId !== id) { loadedId = id; viewer.opts.trkPull = TRKPULL[id];
     viewer.load(`scenes/${id}`, { az, el, zoom, pad, centreMix, bg, pan }).then(() => { const u = viewer.tracks?.material.uniforms; if (u && loadedId === id) u.uPull.value = TRKPULL[id] ?? 1.01;
-      if (loadedId === id) viewer.speed = SPEEDX[id] ?? (viewer.meta.fps >= 24 ? 0.75 : 1); }); }   // the track material can outlive a scene: set it per load. Speed: the 2 s clips at DAVIS's native 24 fps play at 0.75x (18 frames/s, calmer loop); the 12 fps clips (every 2nd frame, 2.5-4 s) stay real time, since slowing them would show too few frames per second (the viewer shows whole frames)
+      if (loadedId === id) viewer.speed = SPEEDX[id] ?? (viewer.meta.fps >= 24 ? 0.75 : 1);
+      if (loadedId === id) setTimeout(() => warm(SCENES[(SCENES.indexOf(cur) + 1) % SCENES.length][0]), 1500); }); warmed.add(id); }   // the track material can outlive a scene: set it per load. Speed: the 2 s clips at DAVIS's native 24 fps play at 0.75x (18 frames/s, calmer loop); the 12 fps clips (every 2nd frame, 2.5-4 s) stay real time, since slowing them would show too few frames per second (the viewer shows whole frames)
 }
 SCENES.forEach((s, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'tcth scene' + (i ? '' : ' on'); b.title = s[1]; b.setAttribute('aria-label', s[1]); b.innerHTML = `<img src="scenes/${s[0]}/poster.jpg" alt="" loading="lazy">`;   // thumbnails only; the name is the tooltip / label
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tcth scene' + (i ? '' : ' on'); b.setAttribute('aria-label', s[1]); b.innerHTML = `<img src="scenes/${s[0]}/poster.jpg" alt="" loading="lazy">`;   // thumbnails only; the name is the tooltip / label
   b.onclick = () => {
     if (b.classList.contains('on')) { $('play').click(); return; }   // clicking the selected scene toggles play / pause (as the other pickers)
     document.querySelectorAll('#scenes .scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); b.appendChild($('inset')); cur = s; show();
     $('play').textContent = '❚❚'; $('play').ariaLabel = 'Pause';
     const row = $('scenes'), x = b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2; row.scrollTo({ left: x, behavior: 'smooth' });   // keep the selected one in view (the strip scrolls; the page does not)
   };
+  for (const ev of ['pointerenter', 'focus']) b.addEventListener(ev, () => warm(s[0]));
   if (!i) b.appendChild($('inset'));
   $('scenes').appendChild(b);
 });
@@ -280,9 +289,30 @@ const io = new IntersectionObserver((es) => es.forEach(e => {
   if (e.isIntersecting) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: '200px' });
 document.querySelectorAll('video.lazy').forEach(v => io.observe(v));
+// phones: the 4-panel comparison strips (596 px panels, 8 px gaps) as a 2x2 grid, each panel drawn from the strip video with its label under it
+(() => {
+  const phone = matchMedia('(max-width: 640px)'), PW = 596, G = 8;
+  document.querySelectorAll('.cmp').forEach(cmp => {
+    const v = cmp.querySelector(':scope > video'), lab = cmp.querySelector(':scope > .cmplab'); if (!v || !lab) return;
+    cmp.classList.add('g2'); const grid = document.createElement('div'); grid.className = 'cmpgrid'; grid.setAttribute('aria-hidden', 'true');
+    const cx = [...lab.children].map(sp => { const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = PW; c.height = 398; f.append(c, sp.cloneNode(true)); grid.append(f); return c.getContext('2d'); });
+    v.after(grid); const po = new Image(); let pSrc = '', last = '';
+    const tick = () => {
+      if (phone.matches && grid.getBoundingClientRect().bottom > 0 && grid.getBoundingClientRect().top < innerHeight) {
+        let src = null, key = '';
+        if (v.readyState >= 2) { src = v; key = `v${v.currentSrc}${v.currentTime}`; }
+        else if (v.poster) { if (pSrc !== v.poster) { pSrc = v.poster; po.src = v.poster; } if (po.complete && po.naturalWidth) { src = po; key = `p${pSrc}`; } }
+        if (src && key !== last) { last = key; const h = src === v ? v.videoHeight : po.naturalHeight;
+          cx.forEach((c, i) => { if (c.canvas.height !== h) c.canvas.height = h; c.drawImage(src, i * (PW + G), 0, PW, h, 0, 0, PW, h); }); }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+})();
 function miniBar(v, after) {   // minimal controls under a video: play/pause and a draggable progress bar
   const bar = document.createElement('div'); bar.className = 'cmpbar';
-  bar.innerHTML = '<button class="icon" aria-label="Pause">&#10074;&#10074;</button><div class="cmptl"><div class="fcbar plain" title="Drag to scrub"><div class="fcobs"></div><div class="fcknob"></div></div></div>';
+  bar.innerHTML = '<button class="icon" aria-label="Pause">&#10074;&#10074;</button><div class="cmptl"><div aria-label="Drag to scrub" class="fcbar plain"><div class="fcobs"></div><div class="fcknob"></div></div></div>';
   after.after(bar); const btn = bar.querySelector('button'), tl = bar.querySelector('.fcbar'), fill = bar.querySelector('.fcobs'), knob = bar.querySelector('.fcknob');
   const set = (on) => { if (on) v.play().catch(() => {}); else v.pause(); btn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; btn.ariaLabel = on ? 'Pause' : 'Play'; };
   btn.onclick = () => set(v.paused); let drag = false;
@@ -342,8 +372,8 @@ $('fcbar').addEventListener('pointerup', () => { fcDrag = false; });
 document.querySelectorAll('#fctabs .tcth').forEach(b => b.addEventListener('click', () => {
   if (b.classList.contains('on')) { fcSetPlay($('fcvid').paused); return; }   // clicking the playing clip toggles play / pause
   document.querySelectorAll('#fctabs .tcth').forEach(x => x.classList.remove('on', 'fut')); b.classList.add('on'); b.append($('fcin'), $('fcincap'));
-  const v = $('fcvid'), u = `media/videos/fcrow_${b.dataset.v}.mp4?v=m2`; fcH = FC[b.dataset.v]; fcLayout();
-  v.poster = u.replace('.mp4?v=m2', '.jpg'); v.dataset.src = v.src = u; $('fcin').poster = `media/videos/fcin_${b.dataset.v}.jpg`; $('fcin').src = `media/videos/fcin_${b.dataset.v}.mp4?v=m2`; fcSetPlay(true);
+  const v = $('fcvid'), u = `media/videos/fcrow_${b.dataset.v}.mp4?v=m3`; fcH = FC[b.dataset.v]; fcLayout();
+  v.poster = u.replace('.mp4', '.jpg'); v.dataset.src = v.src = u; $('fcin').poster = `media/videos/fcin_${b.dataset.v}.jpg`; $('fcin').src = `media/videos/fcin_${b.dataset.v}.mp4?v=m2`; fcSetPlay(true);
 }));
 // tracker comparison: same strip layout as forecasting (one row of 4 panels, Aion first); the input video is kept in sync
 let tcDrag = false;
@@ -369,16 +399,17 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
   const v = $('tcvid'), i = $('tcin'); v.poster = `media/videos/trkrow_${k}.jpg`; v.dataset.src = v.src = `media/videos/trkrow_${k}.mp4?v=m4`;
   b.appendChild(i); i.poster = `media/videos/trkin_${k}.jpg`; i.src = `media/videos/trkin_${k}.mp4?v=m4`; tcSetPlay(true);
 }));
-// interactive method block: Encode plays the selected clip's input frames (frames arriving); the three query steps drive a live 4D viewer
-// with the timeline's markers, restricted per step: Points & poses t_src = t_tgt in the context; Tracks t_src fixed at the last frame,
-// t_tgt in the context; Forecast t_tgt in the future (movers stay as last seen, tracks go on in orange). Autoplays step to step (the tour)
-// but never right after an interaction (a step chip, orbit / zoom / touch in the viewer, the timeline): a step that ends within IDLE s of one
-// replays instead, and the tour moves on once the visitor has left it alone for IDLE s. Picking a clip (pill or arrow) restarts it from Encode.
+// interactive method block, two steps. Encode plays the selected clip's input frames (frames arriving). Query drives a live 4D viewer with
+// one continuous t_tgt sweep from the first frame through the context and on into the future (draggable on the timeline): in the context
+// t_src = the first frame (tracks grow from there); past the last frame the anchor switches to the last observed frame (t_src jumps there)
+// and the forecast tracks go on in orange while the context tracks stay drawn. The diagram on the left is the control: the encoder plays Encode, the query / decoder Query; the output chips switch layers.
+// Autoplays Encode -> Query -> Encode (the tour) but never right after an interaction (a step chip, orbit / zoom / touch in the viewer, the
+// timeline): a step that ends within IDLE s of one replays instead. Picking a clip restarts it from Encode.
 (() => {
-  const SPL = 0.75, SPEED = 0.5, HOLD = 1.2, ORDER = ['enc', 'pts', 'trk', 'fc'];
+  const SPL = 0.75, SPEED = 0.5, HOLD = 1.2, ORDER = ['enc', 'q'], CUT = 0.6, START = 0.5;   // CUT: s held on the last frame before the future; START: s held on the first frame after the hand-off
   const enc = $('mqencv'), vv = $('mqv'); let ehold = 0;   // Encode: the clip's own input frames (media/videos/mq_enc_<clip>.mp4, 960 px, played at half speed)
   const sv = new Viewer4D(vv, { status: (on) => $('mqloading').style.display = on ? 'flex' : 'none', progress: (p) => { $('mqlbar').style.width = `${Math.round(p * 100)}%`; },
-    loaded: () => { ready = true; buildFrames(); enter(); prefetch(); }, spriteLoaded: () => { inF = -1; inset(); }, frame: () => {} }, { occ: true, fut: 'freeze', mvScale: 1.5, trkShow: 200 });   // 200 tracks: a readable bundle, not a mass
+    loaded: () => { ready = true; pullHome(); buildFrames(); enter(); prefetch(); }, spriteLoaded: () => { inF = -1; inset(); }, frame: () => {} }, { occ: true, fut: 'freeze', mvScale: 1.5, trkShow: 200 });   // 200 tracks: a readable bundle, not a mass
   sv.playing = false; window.mqViewer = sv;
   window.mqState = () => ({ mode, tgt, src, hold, ehold, auto, idle: idle(), ready, started, loading, clip });   // debugging aid
   const IDLE = 6; let lastInt = -1e9;   // seconds without interaction before the tour may advance
@@ -387,35 +418,42 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
   const M = () => sv.meta, TC = () => M().T_ctx ?? M().T, TT = () => M().T;
   const frac = (f) => { const c = TC() - 1; return f <= c ? SPL * f / Math.max(c, 1) : SPL + (1 - SPL) * (f - c) / Math.max(TT() - TC(), 1); };
   const unfrac = (x) => { const c = TC() - 1; return x <= SPL ? c * x / SPL : c + (TT() - TC()) * (x - SPL) / (1 - SPL); };
-  const range = () => mode === 'fc' ? [TC() - 1, TT() - 1] : [0, TC() - 1];
+  const range = () => [0, TT() - 1];
   const sec = (f) => { const tr = M().t_rel, i = Math.max(0, Math.min(tr.length - 1, Math.round(f))); return tr[i]; };
   const fmt = (x) => `${x > 0.004 ? '+' : ''}${(Math.abs(x) < 0.005 ? 0 : x).toFixed(2)} s`;
-  const VIEW = { parkour: [-5, 22, 1.3, 1.0], 'skate-park': [20, 25, 0.9, 0.45], 'car-roundabout': [10, 28, 0.9, 0.55] };   // az, el, zoom, pad   // az, el, zoom: the 4D gallery's rule (whole movers' path in view)
+  const VIEW = { parkour: [-5, 22, 1.3, 1.0], 'skate-park': [12, 14, 1.6, 0.45, [-0.14, 0.02]], 'car-roundabout': [10, 28, 0.9, 0.55] };   // [az, el, zoom, pad, pan]   // az, el, zoom, pad   // az, el, zoom: the 4D gallery's rule (whole movers' path in view)
   const CLIPS = [['skate-park', 'Skate park'], ['parkour', 'Parkour'], ['car-roundabout', 'Car roundabout']];   // skate park first: the clearest forecast
   let clip = null, have = [];
   const mark = () => document.querySelectorAll('#mqclips .tcth').forEach(b => { b.hidden = !have.includes(b.dataset.c); const on = b.dataset.c === clip; b.classList.toggle('on', on);
     if (on) b.append($('mqin'), $('mqincap')); else b.classList.remove('fut', 'noin'); });   // the selected thumbnail holds the inset
-  const load = () => { if (!clip) return; loading = true; ready = false; mark(); const c = clip, [az, el, zoom, pad] = VIEW[c] || [0, 20, 1.2, 1.0];
-    sv.load(`scenes/fc_${c}`, { az, el, zoom, from: 'last', pad /* orbit from the last observed camera: short hand-off pull-back; cameras in view */ }).finally(() => { loading = false; }); };
+  const load = () => { if (!clip) return; loading = true; ready = false; mark(); const c = clip, [az, el, zoom, pad, pan] = VIEW[c] || [0, 20, 1.2, 1.0];
+    sv.load(`scenes/fc_${c}`, { az, el, zoom, pan, from: 'last', pad /* orbit from the last observed camera: short hand-off pull-back; cameras in view */ }).finally(() => { loading = false; }); };
   // clips whose scene data exists (a card without data is hidden); the first one in the list is the default
   Promise.all(CLIPS.map(([c]) => fetch(`scenes/fc_${c}/meta.json`, { method: 'HEAD' }).then(r => r.ok ? c : null).catch(() => null)))
     .then(cs => { have = cs.filter(Boolean); if (clip && have.includes(clip)) { mark(); return; } clip = have[0] || null; load(); if (mode === 'enc' && started) playEnc(); });   // a click before this resolved wins
   document.querySelectorAll('#mqclips .tcth').forEach(b => b.onclick = () => { if (b.dataset.c === clip) { touch(); setAuto(!auto); return; } clip = b.dataset.c;   // the playing clip: play / pause   // a new clip starts from Encode: its RGB video first
     $('mqframes').innerHTML = ''; frames = []; load(); lastInt = -1e9; setAuto(true); setMode('enc'); });
+  const LAY = { poses: true, points: true, tracks: true }; let flyHide = false, cutHeld = false;   // the layers the output chips switch; flyHide: no tracks / cameras during the hand-off fly
+  const applyLay = () => { sv.layers.cams = LAY.poses && !flyHide; sv.layers.scene = sv.layers.movers = LAY.points; sv.layers.tracks = LAY.tracks && !flyHide;
+    sv.applyLayers(); };   // future: the object stays as last seen (the viewer's 'freeze'); the tracks carry the forecast, or with tracks off their moving endpoints (draw())
   function lit() {
-    document.querySelectorAll('.mq-step').forEach(b => { const i = ORDER.indexOf(b.dataset.m), k = ORDER.indexOf(mode); b.classList.toggle('on', i === k); b.classList.toggle('done', i < k); });
-    $('mqenc').classList.toggle('lit', mode === 'enc'); $('mqdec').classList.toggle('lit', mode !== 'enc'); $('mqq').classList.toggle('lit', mode !== 'enc');
-    const on = { enc: [], pts: ['points', 'poses'], trk: ['points', 'poses', 'tracks'], fc: ['points', 'tracks', 'poses'] }[mode];   // everything the viewer shows
-    const add = { enc: [], pts: ['points', 'poses'], trk: ['tracks'], fc: ['points', 'tracks', 'poses'] }[mode];   // what this step adds (forecast: all three, into the future): stronger
-    document.querySelectorAll('.mq-outs span').forEach(e => { e.classList.toggle('lit', on.includes(e.dataset.o)); e.classList.toggle('new', add.includes(e.dataset.o)); e.classList.toggle('fut', mode === 'fc'); });
+    document.querySelectorAll('.mq-stg').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    const q = mode !== 'enc', fut = q && ready && tgt > TC() - 1 + 1e-3;
+    $('mqenc').classList.toggle('lit', !q); $('mqdec').classList.toggle('lit', q); $('mqq').classList.toggle('lit', q);
+    document.querySelectorAll('.mq-outs span').forEach(e => { e.classList.toggle('lit', q && LAY[e.dataset.o]); e.classList.toggle('off', q && !LAY[e.dataset.o]); e.classList.toggle('fut', fut); });
+  }
+  // track set by t_tgt: first-frame anchors in the context; past the last frame the last-frame anchors (their forecast), the context tracks kept
+  function setSet() {
+    const fut = tgt > TC() - 1 + 1e-3, want = fut || !(M().n_trk0 > 0) ? 'main' : 'first'; if (sv.trkSet === want) return;
+    if (want === 'main' && sv.trkSet === 'first') { sv.useTracks('main', true); const k = sv.tracksKeep?.material.uniforms; if (k) { k.uTime.value = TC() - 1; k.uTrail.value = TC() - 1 + 1e-3; } }
+    else sv.useTracks(want);
+    applyLay();
   }
   function enter() {   // (re)start the current step
-    lit(); inF = -1; inset(); const q = mode !== 'enc'; enc.hidden = q; vv.hidden = !q; $('mqsrc').hidden = $('mqtgt').hidden = !q || !ready; $('mqbar').classList.toggle('noq', !q || !ready);
+    lit(); inF = -1; inset(); const q = mode !== 'enc'; $('mq').classList.toggle('isq', q); enc.hidden = q; vv.hidden = !q; $('mqsrc').hidden = $('mqtgt').hidden = !q || !ready; $('mqbar').classList.toggle('noq', !q || !ready); $('mqframes').classList.toggle('enc', !q);
     if (!q) { ehold = 0; playEnc(); return; }   // the query box keeps its one-line definition; the timeline markers show the times
     enc.pause(); if (!ready) { if (!loading) load(); return; }
-    const first = mode === 'trk' && M().n_trk0 > 0;   // Tracks: t_src = the first frame (track from the beginning); Forecast: t_src = the last frame
-    sv.useTracks(first ? 'first' : 'main'); sv.layers.tracks = mode !== 'pts'; sv.layers.cams = true; sv.applyLayers();
-    const [a] = range(); tgt = a; src = mode === 'pts' ? a : (mode === 'trk' ? 0 : TC() - 1); hold = 0; draw();   // Tracks: t_src = first frame (until the first-frame track set is exported, the last-frame set's paths are drawn from the first frame)
+    flyHide = false; tgt = 0; src = 0; hold = 0; cutHeld = false; sv.useTracks(M().n_trk0 > 0 ? 'first' : 'main'); applyLay(); draw();   // the sweep from the first frame
   }
   const ictx = $('mqin').getContext('2d'); let inF = -1;
   function inset() {   // the input frame at t_tgt; past the last frame, the true future frame (withheld from the model)
@@ -433,25 +471,42 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
   }
   function draw() {
     inset(); if (!ready || mode === 'enc') return;
-    if (mode === 'pts') src = tgt;
-    sv.hold = 0; sv.setFrame(tgt); sv.trkWin = mode === 'pts' ? null : mode === 'trk' ? [0, tgt] : [src + 0.5, tgt];   // forecast: only the segments after the last frame (all orange)
-    if (sv.tracks) sv.tracks.material.uniforms.uFade.value = mode === 'fc' ? 0 : 0.85; if (sv.heads) sv.heads.visible = false;   // no head dots; forecast lines solid orange   // Tracks: each track's history up to t_tgt; Forecast: from the last frame on
-    $('mqlast').style.visibility = Math.abs(src - (TC() - 1)) < 0.5 && mode !== 'pts' ? 'hidden' : 'visible';   // t_src on the last frame: its label replaces 'last frame'
+    const fut = tgt > TC() - 1 + 1e-3; src = fut ? TC() - 1 : fly > 0 || rew > 0 ? tgt : 0; setSet();   // handoff (fly, rewind): t_src rides with t_tgt   // t_src: the first frame, the last observed frame once t_tgt is in the future
+    sv.hold = 0; sv.setFrame(tgt); sv.trkWin = fut ? [src + 0.5, tgt] : [0, tgt];   // context: each track from the first frame up to t_tgt; future: only the forecast segments
+    if (sv.tracks) { sv.tracks.material.uniforms.uFade.value = fut ? 0 : 0.85;   // future: solid orange forecast lines
+      sv.tracks.visible = (fut ? LAY.tracks || LAY.points : LAY.tracks) && !flyHide; }   // the forecast is shown as its tracks whether points or tracks (or both) are on
+    if (sv.heads) sv.heads.visible = false;
+    const wash = fut ? 0.25 * Math.min(1, (tgt - (TC() - 1)) / 4) : 0; for (const p of [sv.crowd, sv.dyn]) if (p) p.material.uniforms.uWash.value = wash;   // future: the frozen object reads as last seen, lightly washed (eases in over 4 frames, max 0.25), not as a forecast
+    lit();   // t_src's marker and label sit under t_tgt's (same row, above the bar): hidden while they coincide, left behind as t_tgt moves on
     $('mqsrc').style.left = `${100 * frac(src)}%`; $('mqtgt').style.left = `${100 * frac(tgt)}%`; $('mqtgt').classList.toggle('fut', tgt > TC() - 1 + 1e-3); $('mqbar').style.setProperty('--p', `${100 * frac(tgt)}%`); $('mqbar').classList.toggle('fut', tgt > TC() - 1 + 1e-3);
   }
-  function setMode(m) { mode = m; fly = 0; enter(); }
+  function setMode(m) { mode = m; fly = rew = 0; enter(); }
   // Encode -> Points & poses without a cut: the 3D scene takes over from the frame the video ended on (the last input frame's camera and time)
   // and cross-fades in; while the camera flies out to the overview, time rewinds in 3D (markers slide back to the far left); then the sweep starts
   // Softened: the 3D view starts with the same framing as the video frame (camera, and a field of view matching the letterboxed frame's
   // height), the video dissolves away on top of it (0.9 s), the camera holds briefly, then glides out with a smootherstep ease
-  let fly = 0; const FLY = 2.4, HOLD0 = 0.6;
+  let fly = 0, rew = 0; const FLY = 2.4, HOLD0 = 0.6, REW = 1.6;   // REW: the rewind from the last frame to the first, t_src and t_tgt together
+  // vertical field of view at which the 3D view frames exactly like the Encode video (letterboxed in the stage by object-fit and its padding)
+  function fov0() {
+    const cs = getComputedStyle(enc), ch = enc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), ar = (enc.videoWidth || 16) / (enc.videoHeight || 9);
+    const k = enc.clientHeight > 0 && vv.clientHeight > 0 ? Math.min(1, Math.min(ch, enc.clientWidth / ar) / vv.clientHeight) : 0.84, fy = M().fovy * Math.PI / 180;
+    return 2 * Math.atan(Math.tan(fy / 2) / k) * 180 / Math.PI;
+  }
+  // the overview must be a pull-back from the input view: at the viewer's 38 deg it is at least 35% wider (at the look-at point) than the video frame
+  // (a wide-angle input camera at the same distance would otherwise read as a zoom-in); same direction, only further back
+  function pullHome() {
+    const h = sv.home, dIn = sv.camPose(TC() - 1).pos.distanceTo(h.tgt), dir = h.pos.clone().sub(h.tgt), d = dir.length();
+    const need = 1.35 * dIn * Math.tan(fov0() * Math.PI / 360) / Math.tan(19 * Math.PI / 180); if (need <= d) return;
+    sv.home = { pos: h.tgt.clone().addScaledVector(dir.normalize(), need), tgt: h.tgt.clone() }; sv.camera.far = Math.max(sv.camera.far, 20 * need); sv.resetView();
+  }
   function handoff() {
-    mode = 'pts'; enter(); if (!ready) return; tgt = TC() - 1; draw();
-    sv.layers.cams = false; sv.applyLayers();   // camera frustums would fill the view from an input camera; back once out
-    const fy = M().fovy * Math.PI / 180, fov0 = 2 * Math.atan(Math.tan(fy / 2) / 0.92) * 180 / Math.PI;   // the video frame fills 92% of the stage height
-    sv.fly(sv.camPose(TC() - 1), sv.home, FLY, HOLD0, fov0); fly = FLY + HOLD0;
+    mode = 'q'; enter(); if (!ready) return; tgt = TC() - 1;   // time stays on the last frame during the fly (one motion at a time)
+    flyHide = true; applyLay();   // points only while the camera pulls back; tracks and camera frustums come in with the sweep
+    // the 3D view starts exactly as the video frame sits in the stage (letterboxed by object-fit and the video's padding): same vertical field of view share
+    sv.fly(sv.camPose(TC() - 1), sv.home, FLY, HOLD0, fov0()); fly = FLY + HOLD0; draw();   // t_src and t_tgt both at the last frame
     enc.hidden = false; enc.classList.add('dissolve'); setTimeout(() => { enc.classList.remove('dissolve'); if (mode !== 'enc') enc.hidden = true; }, 950);
   }
+
   // input frames dropped onto the timeline at their timestamps while Encode plays (7 evenly spaced context frames, from the scene's sprite)
   let frames = [];
   function buildFrames() {
@@ -465,7 +520,8 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
     }
     dropFrames();
   }
-  const dropFrames = () => { const upto = mode === 'enc' && ehold <= 0 ? enc.currentTime * (M()?.fps || 24) : 1e9; frames.forEach(([f, d]) => d.classList.toggle('in', f <= upto + 0.5)); };
+  const dropFrames = () => { const upto = mode === 'enc' && ehold <= 0 ? enc.currentTime * (M()?.fps || 24) : 1e9;
+    frames.forEach(([f, d]) => d.classList.toggle('in', f <= upto + 0.5)); };
   function playEnc() {   // the selected clip's input frames; no markers while the frames arrive
     if (!clip) return; const u = `media/videos/mq_enc_${clip}.mp4`; if (!enc.src.endsWith(u)) enc.src = u;
     enc.currentTime = 0; enc.playbackRate = 0.5; enc.defaultPlaybackRate = 0.5; if (auto) enc.play().catch(() => {}); $('mqtgt').hidden = $('mqsrc').hidden = true;
@@ -474,12 +530,14 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (auto && started) {
       if (mode === 'enc') { if (ehold > 0) { ehold -= dt; if (ehold <= 0) { if (tour()) handoff(); else playEnc(); } } else if (enc.ended) ehold = tour() ? 0.3 : 1.2; }
-      else if (ready && fly > 0) { fly -= dt; const k = Math.min(1, Math.max(0, fly / FLY)), e = k * k * k * (k * (6 * k - 15) + 10); tgt = (TC() - 1) * e; draw();   // rewind in 3D while flying out
-        if (fly <= 0) { tgt = range()[0]; sv.layers.cams = true; sv.applyLayers(); draw(); } }
+      else if (ready && fly > 0) { fly -= dt; if (fly <= 0) { fly = 0; rew = REW; } }   // pulled back at the last frame: then rewind
+      else if (ready && rew > 0) { rew = Math.max(0, rew - dt); const k = 1 - rew / REW; tgt = (TC() - 1) * (0.5 + 0.5 * Math.cos(Math.PI * k));   // t_src and t_tgt slide back together (eased); the scene rewinds
+        if (rew <= 0) { tgt = 0; flyHide = false; hold = START; cutHeld = false; applyLay(); } draw(); }   // at the first frame: t_src stays, the sweep starts
       else if (ready) {
         const [a, b] = range();
-        if (hold > 0) { hold -= dt; if (hold <= 0) { if (tour()) setMode(ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length]); else enter(); } }   // interacted within IDLE s: replay this step
-        else { tgt = Math.min(b, tgt + dt * M().fps * SPEED); if (tgt >= b) hold = mode === 'fc' ? 2.2 : HOLD; draw(); }   // same playback speed in every step (motion keeps its speed across the cut); forecast holds longer at the end
+        if (hold > 0) { hold -= dt; if (hold <= 0 && tgt >= b) { if (tour()) setMode(ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length]); else enter(); } }   // at the end: on to Encode, or (interacted within IDLE s) replay
+        else { const c = TC() - 1, n = Math.min(b, tgt + dt * M().fps * SPEED);   // one speed throughout; a short hold on the last frame before the future
+          if (!cutHeld && tgt < c && n >= c) { tgt = c; hold = CUT; cutHeld = true; } else tgt = n; if (tgt >= b) hold = 2.2; draw(); }
       }
     }
     if (frames.length) { dropFrames(); if (mode === 'enc') inset(); }
@@ -487,17 +545,24 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
   }
   const setAuto = (on) => { auto = on; $('mqplay').innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; $('mqplay').ariaLabel = on ? 'Pause' : 'Play'; if (mode === 'enc') { if (on) enc.play().catch(() => {}); else enc.pause(); } };
   $('mqplay').onclick = () => setAuto(!auto);
-  document.querySelectorAll('.mq-step').forEach(b => b.onclick = () => { touch(); setMode(b.dataset.m); setAuto(true); });   // a chosen step plays (again, if touched again)
-  for (const ev of ['pointerdown', 'wheel', 'touchstart']) vv.addEventListener(ev, touch, { passive: true });   // orbit / zoom: hold the tour
+  // the diagram is the step control: the encoder replays Encode, the query pill / decoder go to Query; in Query the output chips switch their layers
+  const key = (f) => (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } };
+  document.querySelectorAll('.mq-stg').forEach(b => { const f = () => { touch(); setMode(b.dataset.m); setAuto(true); }; b.onclick = f; b.onkeydown = key(f); });   // a chosen step plays (again, if chosen again)
+  document.querySelectorAll('.mq-outs span').forEach(e => { e.setAttribute('role', 'button'); e.tabIndex = 0; e.setAttribute('aria-pressed', 'true');
+    const f = () => { touch(); if (mode === 'enc') { setMode('q'); setAuto(true); return; }   // from Encode: a chip goes to Query
+      LAY[e.dataset.o] = !LAY[e.dataset.o]; e.setAttribute('aria-pressed', LAY[e.dataset.o]); if (ready) { applyLay(); draw(); } lit(); };
+    e.onclick = f; e.onkeydown = key(f); });
+  for (const ev of ['pointerdown', 'touchstart']) vv.addEventListener(ev, touch, { passive: true });   // orbit / zoom: hold the tour (a plain wheel scrolls the page, so it does not count)
   vv.addEventListener('pointermove', (e) => { if (e.buttons) touch(); }, { passive: true });   // a long orbit drag keeps holding it
   const seek = (e) => { if (!ready || mode === 'enc') return; const r = $('mqbar').getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); const [a, b] = range();
     tgt = Math.min(b, Math.max(a, unfrac(x))); draw(); };
-  $('mqbar').addEventListener('pointerdown', (e) => { if (mode === 'enc') return; drag = true; $('mqbar').setPointerCapture(e.pointerId); touch(); setAuto(false); seek(e); });
+  $('mqbar').addEventListener('pointerdown', (e) => { if (mode === 'enc') return; if (fly > 0 || rew > 0 || flyHide) { fly = rew = 0; flyHide = false; if (ready) applyLay(); } drag = true; $('mqbar').setPointerCapture(e.pointerId); touch(); setAuto(false); seek(e); });
   $('mqbar').addEventListener('pointermove', (e) => { if (drag) seek(e); }); $('mqbar').addEventListener('pointerup', () => { drag = false; });
   $('mqctx').style.width = `${100 * SPL}%`; $('mqbar').style.setProperty('--sp', `${100 * SPL}%`); $('mqcut').style.left = `${100 * SPL}%`; $('mqlast').style.left = `${100 * SPL}%`;
   // the scene data (5-15 MB) starts downloading with the page, not when the section scrolls into view: it is ready by the end of the Encode step;
   // once it is in, the other two clips are fetched into the browser cache so switching is quick
-  let pre = false; const prefetch = () => { if (pre) return; pre = true; have.forEach(c => { if (c !== clip) fetch(`scenes/fc_${c}/data.bin`, { priority: 'low' }).catch(() => {}); }); };
+  let pre = false; const prefetch = () => { if (pre) return; pre = true; const go = () => have.forEach(c => { if (c !== clip) fetch(`scenes/fc_${c}/data.bin`, { priority: 'low' }).catch(() => {}); });   // the other clips (~22 MB) only once How it works is on screen, after a beat
+    const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 2000); } }); io.observe($('mq')); };
   new IntersectionObserver((es) => { const v = es[0].isIntersecting; if (v && !started) { started = true; enter(); } }, { rootMargin: '200px' }).observe($('mq'));
   requestAnimationFrame(tick);
 })();
@@ -505,7 +570,7 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
 // frame per query time). One clock: the viewer's. The query-rate pills show only every k-th query time (k = frames per input = the input rate).
 (() => {
   const box = $('tsr2'), cv = $('tsin'), cx = cv.getContext('2d'); let fr = -1, started = false, spr = null;
-  const tv = new Viewer4D($('tsv'), { status: (on) => { $('tsload').style.display = on ? 'flex' : 'none'; }, progress: () => {},
+  const tv = new Viewer4D($('tsv'), { status: (on) => { $('tsload').style.display = on ? 'flex' : 'none'; }, progress: (p) => { $('tsload').textContent = `Loading 4D… ${Math.round(100 * p)}%`; },
     loaded: (m) => setup(m), spriteLoaded: () => { fr = -1; }, frame: () => {} }, { occ: true, occGap: 1e9, trail: 24, trkShow: 500, mvScale: 1.4 });
   const M = () => tv.meta;
   const setup = (m) => {
@@ -534,7 +599,7 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
     }
     requestAnimationFrame(draw);
   }; requestAnimationFrame(draw);
-  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; tv.load(box.dataset.scene, { az: 22, el: 20, zoom: 1.7, fit: false, centreMix: 0 }); /* 3/4 view from above-left: reads as 3D at a glance and keeps the ego camera in view */ } }, { rootMargin: '300px' }).observe(box);
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; tv.load(box.dataset.scene, { az: 22, el: 20, zoom: 1.7, fit: false, centreMix: 0, pan: [0.08, 0.07] }); /* 3/4 view from above-left: reads as 3D at a glance and keeps the ego camera in view */ } }, { rootMargin: '1200px' }).observe(box);   // starts while How it works is on screen (the scene is ~28 MB)
   window.tsViewer = tv;
 })();
 $('copybib').onclick = () => navigator.clipboard?.writeText($('bib').textContent).then(() => { $('copybib').textContent = 'Copied'; setTimeout(() => $('copybib').textContent = 'Copy', 1500); });

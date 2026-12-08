@@ -18,10 +18,10 @@ const PT_VS = `
     vCol = col;
   }`;
 const PT_FS = `
-  varying vec3 vCol; uniform float uAlpha, uSoft, uTint;
+  varying vec3 vCol; uniform float uAlpha, uSoft, uTint, uWash;
   void main() {
     vec2 c = gl_PointCoord * 2.0 - 1.0; float r2 = dot(c, c); if (r2 > 1.0) discard;
-    vec3 col = mix(vCol, vec3(0.933, 0.541, 0.235), uTint);   // forecast: tinted orange
+    vec3 col = mix(mix(vCol, vec3(0.933, 0.541, 0.235), uTint), vec3(1.0), uWash);   // forecast: tinted orange; uWash: washed toward the white background (faded, still depth-correct)
     // soft, Gaussian-like edge via alpha-to-coverage (MSAA): neighbouring splats blend without depth sorting
     gl_FragColor = vec4(col, uAlpha * (uSoft > 0.5 ? 1.0 - smoothstep(0.35, 1.0, r2) : 1.0));   // soft-edged (movers) or hard (background) disc
   }`;
@@ -46,8 +46,8 @@ const TRK_FS = `
   varying vec3 vCol; varying float vA;
   void main() { if (vA <= 0.0) discard; gl_FragColor = vec4(vCol, vA); }`;
 const HEAD_VS = `
-  attribute vec3 color; attribute float vis; uniform float uPt, uDim, uFut; varying vec3 vCol; varying float vA;
-  void main() { vCol = mix(color, vec3(0.933, 0.541, 0.235), uFut); vA = vis * uDim; vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz *= 0.97; gl_Position = projectionMatrix * mv; gl_PointSize = uPt; }`;
+  attribute vec3 color; attribute float vis; uniform float uPt, uDim, uFut; uniform vec3 uFc; varying vec3 vCol; varying float vA;
+  void main() { vCol = mix(color, uFc, uFut); vA = vis * uDim; vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz *= 0.97; gl_Position = projectionMatrix * mv; gl_PointSize = uPt; }`;
 const HEAD_FS = `
   varying vec3 vCol; varying float vA;
   void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q); if (vA <= 0.0 || r2 > 1.0) discard;
@@ -70,6 +70,12 @@ export class Viewer4D {
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.01, 1000);   // same vertical FOV as the 4D videos
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true; this.controls.dampingFactor = 0.08;
+    // the wheel scrolls the page unless the reader engaged the viewer (click / drag inside, until the pointer leaves) or holds
+    // Ctrl/Cmd (trackpad pinch sends Ctrl+wheel): a big embedded view must not trap page scrolling
+    { let eng = false; this.controls.enableZoom = false;
+      el.addEventListener('pointerdown', () => { eng = true; this.controls.enableZoom = true; }, true);
+      el.addEventListener('pointerleave', () => { eng = false; this.controls.enableZoom = false; });
+      el.addEventListener('wheel', (e) => { this.controls.enableZoom = eng || e.ctrlKey || e.metaKey; }, { capture: true, passive: true }); }
     this.t = 0; this.playing = true; this.speed = 1; this.size = 1.0;
     this.layers = { scene: true, movers: true, tracks: true, cams: true };
     this.group = new THREE.Group(); this.scene.add(this.group);
@@ -110,7 +116,7 @@ export class Viewer4D {
     // point size = the exported point spacing (static scene voxel-thinned to ~1/300 of the scene extent), as in the videos
     this.spacing = 2.2 * (meta.spacing || 0.004);   // ~2.5x the median nearest-neighbour spacing: closes gaps, no blobs
     const mkMat = (alpha) => new THREE.ShaderMaterial({ vertexShader: PT_VS, fragmentShader: PT_FS, transparent: alpha < 1, alphaToCoverage: true,
-      depthWrite: alpha >= 1, uniforms: { uLo: { value: lo }, uHi: { value: hi }, uSize: { value: this.spacing }, uScale: { value: 1 }, uAlpha: { value: alpha }, uCam: { value: new THREE.Vector3() }, uPx: { value: 0 }, uSoft: { value: 1 }, uTint: { value: 0 } } });
+      depthWrite: alpha >= 1, uniforms: { uLo: { value: lo }, uHi: { value: hi }, uSize: { value: this.spacing }, uScale: { value: 1 }, uAlpha: { value: alpha }, uWash: { value: 0 }, uCam: { value: new THREE.Vector3() }, uPx: { value: 0 }, uSoft: { value: 1 }, uTint: { value: 0 } } });
     const pts = (pk, ck, n, alpha) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(new Int16Array(buf, o[pk][0], n * 3), 3, true));
@@ -190,9 +196,11 @@ export class Viewer4D {
 
   // tracks: one segment per visible step, coloured per track (paper rule), shown as a fading trail up to the current time.
   // set 'main' = meta.n_trk tracks over all T frames; 'first' = meta.n_trk0 tracks anchored on the first frame, over the T_ctx context frames
-  useTracks(set = 'main') {
+  useTracks(set = 'main', keep = false) {   // keep: the current track mesh stays drawn as is (this.tracksKeep, its uniforms frozen) beside the new set
     const meta = this.meta, o = meta.offsets, buf = this.buf; if (!meta) return;
-    if (this.tracks) { this.group.remove(this.tracks); this.tracks.geometry.dispose(); this.tracks.material.dispose(); this.tracks = null; }
+    const drop = (m) => { if (m) { this.group.remove(m); m.geometry.dispose(); m.material.dispose(); } };
+    drop(this.tracksKeep); this.tracksKeep = null;
+    if (this.tracks) { if (keep) this.tracksKeep = this.tracks; else drop(this.tracks); this.tracks = null; }
     if (this.heads) { this.group.remove(this.heads); this.heads.geometry.dispose(); this.heads.material.dispose(); this.heads = null; }
     this.trk = null; this.trkSet = set;
     const first = set === 'first' && meta.n_trk0 > 0 && o.trk0_pos, pk = first ? 'trk0_pos' : 'trk_pos', vk = first ? 'trk0_vis' : 'trk_vis';
@@ -239,7 +247,7 @@ export class Viewer4D {
       for (let q = 0; q < Q; q++) { const c = byTime ? BLUE : hsv(hue[q]); HC[q * 3] = c.r; HC[q * 3 + 1] = c.g; HC[q * 3 + 2] = c.b; }
       hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Q * 3), 3)); hg.setAttribute('color', new THREE.BufferAttribute(HC, 3)); hg.setAttribute('vis', new THREE.BufferAttribute(new Float32Array(Q), 1));
       this.heads = new THREE.Points(hg, new THREE.ShaderMaterial({ vertexShader: HEAD_VS, fragmentShader: HEAD_FS, transparent: true, depthWrite: false, depthTest: true,
-        uniforms: { uPt: { value: 3.0 * pr }, uDim: { value: 1 }, uFut: { value: 0 } } }));
+        uniforms: { uPt: { value: 3.0 * pr }, uDim: { value: 1 }, uFut: { value: 0 }, uFc: { value: new THREE.Vector3(0.933, 0.541, 0.235) } } }));   // uFc: the future colour (raw sRGB)
       this.heads.frustumCulled = false; this.heads.renderOrder = 3; this.group.add(this.heads);
       this.trk = { pos: tp, vis: tv, Q, T, span };
       this.tracks.renderOrder = 2; this.group.add(this.tracks);
@@ -251,7 +259,7 @@ export class Viewer4D {
   clear() {
     this.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
     this.scene.remove(this.group); this.group = new THREE.Group(); this.scene.add(this.group);
-    this.static = this.dyn = this.crowd = this.tracks = this.heads = this.camGroup = null; this.trk = null; this.sel = null; this.selObj = null;
+    this.static = this.dyn = this.crowd = this.tracks = this.tracksKeep = this.heads = this.camGroup = null; this.trk = null; this.sel = null; this.selObj = null;
   }
 
   // camera pose of input frame f, looking at the scene centre's depth: the 3D view then matches that frame's framing (same vertical FOV)
@@ -261,14 +269,14 @@ export class Viewer4D {
     return { pos, tgt: pos.clone().addScaledVector(fwd, d) };
   }
   fly(from, to, dur = 1.6, delay = 0, fov0 = null) {   // eased camera move (position, orbit target, optionally field of view) after an optional hold
-    const f1 = this.camera.fov; this.anim = { from, to, t0: performance.now() + delay * 1000, dur: dur * 1000, fov0: fov0 ?? f1, fov1: f1 };
+    const f1 = this.baseFov ?? (this.baseFov = this.camera.fov); this.anim = { from, to, t0: performance.now() + delay * 1000, dur: dur * 1000, fov0: fov0 ?? f1, fov1: f1 };
     this.camera.position.copy(from.pos); this.controls.target.copy(from.tgt); if (fov0) { this.camera.fov = fov0; this.camera.updateProjectionMatrix(); } this.controls.update();
   }
   resetView() { if (!this.home) return; this.camera.position.copy(this.home.pos); this.controls.target.copy(this.home.tgt); this.controls.update(); }
   applyLayers() {
     if (!this.meta) return;
     this.static.visible = this.layers.scene; this.dyn.visible = this.layers.movers; if (this.crowd) this.crowd.visible = this.layers.movers;
-    if (this.tracks) this.tracks.visible = this.layers.tracks; if (this.heads) this.heads.visible = this.layers.tracks && !!this.opts.heads; this.camGroup.visible = this.layers.cams;   // no head dots unless opts.heads
+    if (this.tracks) this.tracks.visible = this.layers.tracks; if (this.tracksKeep) this.tracksKeep.visible = this.layers.tracks; if (this.heads) this.heads.visible = this.layers.tracks && !!this.opts.heads; this.camGroup.visible = this.layers.cams;   // no head dots unless opts.heads
   }
   setFrame(t) { this.t = Math.max(0, Math.min(this.meta.T - 1, t)); }
 
