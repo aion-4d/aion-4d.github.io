@@ -59,6 +59,32 @@ function hsv(h) { const c = new THREE.Color(); c.setHSL(h, 1.0, 0.5); return c; 
 const raw = (h) => new THREE.Color().setRGB(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, THREE.LinearSRGBColorSpace);
 const BLUE = raw(0x4a7fd6), ORANGE = raw(0xee8a3c);
 
+// Published scenes are packed for download size (qual/scripts/web/pack_scenes.py, meta.pack): rebuild the plain layout the rest of
+// the viewer reads. Each part: [key, kind, n, offset, length]. 'pos': n int16 xyz, component-major, delta-coded, low then high byte
+// planes; 'trk': the same for n uint16 xyz over meta.pack.tq[key] = [lo, hi], decoded to float32; 'col': n rgb, component-major,
+// delta-coded; 'raw': bytes as is. Unpacked scenes (the local aion-site export) pass through.
+function unpackScene(buf, meta) {
+  const P = meta.pack; if (!P) return buf;
+  const src = new Uint8Array(buf), size = { pos: 6, trk: 12, col: 3, raw: 1 }, offs = {}; let total = 0;
+  for (const [k, kind, n] of P.parts) { total = (total + 3) & ~3; offs[k] = [total, n * size[kind]]; total += n * size[kind]; }
+  const out = new ArrayBuffer(total);
+  for (const [k, kind, n, off] of P.parts) {
+    const o0 = offs[k][0];
+    if (kind === 'pos' || kind === 'trk') {
+      const lo = src.subarray(off, off + 3 * n), hi = src.subarray(off + 3 * n, off + 6 * n), I = kind === 'pos' ? new Int16Array(out, o0, 3 * n) : null, F = I ? null : new Float32Array(out, o0, 3 * n);
+      for (let c = 0; c < 3; c++) {
+        let acc = 0; const b = c * n;
+        if (I) for (let i = 0; i < n; i++) { acc = (acc + (lo[b + i] | (hi[b + i] << 8))) & 0xffff; I[3 * i + c] = (acc << 16) >> 16; }
+        else { const q0 = P.tq[k][0][c], qs = (P.tq[k][1][c] - q0) / 65535; for (let i = 0; i < n; i++) { acc = (acc + (lo[b + i] | (hi[b + i] << 8))) & 0xffff; F[3 * i + c] = q0 + acc * qs; } }
+      }
+    } else if (kind === 'col') {
+      const v = new Uint8Array(out, o0, 3 * n);
+      for (let c = 0; c < 3; c++) { let acc = 0; const b = off + c * n; for (let i = 0; i < n; i++) { acc = (acc + src[b + i]) & 255; v[3 * i + c] = acc; } }
+    } else new Uint8Array(out, o0, n).set(src.subarray(off, off + n));
+  }
+  meta.offsets = offs; return out;
+}
+
 export class Viewer4D {
   constructor(el, ui, opts = {}) {
     this.el = el; this.ui = ui; this.opts = opts;
@@ -121,6 +147,7 @@ export class Viewer4D {
       [meta, buf] = await Promise.all([fetch(`${base}/meta.json`, { signal: ac.signal, cache: 'no-cache' }).then(r => r.json()), this.fetchProgress(`${base}/data.bin`, ac.signal, true)]);
     } catch (e) { if (e.name === 'AbortError') return; throw e; }
     if (id !== this.loadId) return;   // a newer scene was requested meanwhile
+    buf = unpackScene(buf, meta);
     this.clear(); this.meta = meta; this.base = base;
     const o = meta.offsets, lo = new THREE.Vector3(...meta.bbox[0]), hi = new THREE.Vector3(...meta.bbox[1]);
     // point size = the exported point spacing (static scene voxel-thinned to ~1/300 of the scene extent), as in the videos
