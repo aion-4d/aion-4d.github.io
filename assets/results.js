@@ -124,7 +124,8 @@
   // in-text links elsewhere on the page (<a href="#results" data-task="…">) open that task's pill, then scroll here
   document.querySelectorAll('a[data-task]').forEach(a => a.addEventListener('click', (e) => {
     const i = P.findIndex(p => p.t === a.dataset.task); if (i < 0) return;
-    e.preventDefault(); btns[i].click(); btns[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+    e.preventDefault(); btns[i].click(); if (a.dataset.mode && !P[i].rows.all) { P[i].mode = a.dataset.mode; render(); }   // data-mode: open that protocol (aligned / metric)
+    btns[i].scrollIntoView({ block: 'nearest', inline: 'center' });
     root.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#results');
   }));
 

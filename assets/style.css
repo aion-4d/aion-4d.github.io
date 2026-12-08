@@ -551,7 +551,6 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 .tsr-ctl { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .tsr-ql { font-size: 14px; color: var(--muted); }
 .tsr-slider { flex: 1; min-width: 80px; accent-color: var(--fg); }
-.tsr-ctl > .icon { align-self: flex-start; margin-top: -8px; }   /* play/pause centred on the slider track */
 .tsr-ctl .tsr-ql { white-space: nowrap; align-self: flex-start; line-height: 18px; }   /* "Queried at" label, level with the slider track */ .tsr-ctl .icon { flex: none; }
 .tsr-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .tsr-sw { flex: 1; min-width: 100px; display: flex; flex-direction: column; }
@@ -828,4 +827,16 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
   .ls-row .ls-bar { flex: 1; margin: 0 0 0 6px; } .ls-row .icon { position: static; flex: none; margin: 0; order: -1; }
   .ls-cell:first-child .ls-ticks { margin: 6px 6px 0 50px; }   /* the ticks line up with the shortened bar */
   .ls-cell:last-child .ls-bar { margin: 14px 6px 0; } .ls-cell:last-child .ls-ticks { margin-left: 6px; }
+}
+
+/* TSR pair laid out like the LiDAR pair: same gap, controls 14px below the panels, the one play/pause centred in the gap on the
+   slider line (the captions stop short of it); on phones (stacked) it sits left of "Queried at" */
+.tsr-pair { gap: 18px; }
+.tsr-cell figcaption { margin-top: 14px; }
+.tsr-in figcaption { padding-right: 26px; }
+.tsr-ctl { position: relative; padding-left: 26px; }
+.tsr-ctl > .icon { position: absolute; left: -26px; top: 8px; margin-top: -17px; }   /* centre = half the 18px gap before the cell, on the slider track */
+@media (max-width: 760px) {
+  .tsr-in figcaption { padding-right: 0; } .tsr-ctl { padding-left: 0; }
+  .tsr-ctl > .icon { position: static; align-self: flex-start; margin: -9px 0 0; }
 }

@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=172">
+<link rel="stylesheet" href="assets/style.css?v=173">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -154,7 +154,7 @@
   <div class="band band-gallery gallery-sec">
   <section class="wrap" id="at">
     <h2>4D reconstruction and tracking</h2>
-    <p class="lede">At the input frames, Aion recovers the 4D scene with state-of-the-art <a href="#results" data-task="Video depth">depth</a>, <a href="#results" data-task="Camera pose">poses</a>, and <a href="#results" data-task="3D tracking">3D tracks</a>.</p>
+    <p class="lede">At the input frames, Aion recovers the 4D scene in <a href="#results" data-task="3D tracking" data-mode="metric">metric scale</a>, with state-of-the-art <a href="#results" data-task="Video depth">depth</a>, <a href="#results" data-task="Camera pose">poses</a>, and <a href="#results" data-task="3D tracking">3D tracks</a>.</p>
   </section>
   <section class="viewer-sec">
     <div class="viewer-shell">
@@ -194,7 +194,7 @@
   <section class="wrap" id="results">
     <div id="numbers" class="nm">
       <h2>Benchmark results</h2>
-      <p class="lede">Across tasks and time regimes, Aion outperforms specialized methods in every setting.</p>
+      <p class="lede">In every task and time regime, aligned or metric, Aion outperforms specialized methods.</p>
       <div class="nm-panel"><div class="nm-menu" id="nmtabs" role="tablist" aria-label="Task"></div><div class="nm-card nm-one" id="nmchart"></div></div>
     </div>
   </section>
@@ -214,7 +214,7 @@
   </section>
 </main>
 <script src="assets/lidar.js?v=45" defer></script>
-<script src="assets/results.js?v=47" defer></script>
+<script src="assets/results.js?v=48" defer></script>
 <script src="assets/pillnav.js?v=10" defer></script>
 <script src="assets/hero.js?v=5" defer></script>
 
