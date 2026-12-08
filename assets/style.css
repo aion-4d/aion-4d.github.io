@@ -551,6 +551,7 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 .tsr-ctl { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .tsr-ql { font-size: 14px; color: var(--muted); }
 .tsr-slider { flex: 1; min-width: 80px; accent-color: var(--fg); }
+.tsr-ctl > .icon { align-self: flex-start; margin-top: -8px; }   /* play/pause centred on the slider track */
 .tsr-ctl .tsr-ql { white-space: nowrap; align-self: flex-start; line-height: 18px; }   /* "Queried at" label, level with the slider track */ .tsr-ctl .icon { flex: none; }
 .tsr-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .tsr-sw { flex: 1; min-width: 100px; display: flex; flex-direction: column; }
@@ -814,13 +815,17 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
 .ls-bar.drag .ls-mk, .ls-bar:focus-visible .ls-mk { transform: scale(1.18); }
 .ls-bar:focus-visible { outline: 2px solid #4a7fd6; outline-offset: 6px; }
 .ls-stage { cursor: pointer; }
-/* the one play/pause sits on the scrubber line, centred in the gap between the two panels (stacked on phones: left of the first bar) */
-.ls-pair { column-gap: 60px; }
-.ls-row { position: relative; margin-top: 14px; }
-.ls-row .ls-bar { margin-top: 0; }
-.ls-row .icon { position: absolute; top: 50%; right: -47px; margin-top: -17px; }   /* 30px (half the gap) + 17px (half the button) past the cell */
+/* the one play/pause sits on the scrubber line, centred between the panels: the bars (and their ticks) stop short of the gap instead of
+   the panels narrowing; on phones (stacked) it sits left of the first bar */
+.ls-row { position: relative; margin-top: 20px; }
+.ls-row .ls-bar { margin: 0 26px 0 6px; }
+.ls-cell:first-child .ls-ticks { margin-right: 26px; }
+.ls-cell:last-child .ls-bar { margin: 20px 6px 0 26px; }
+.ls-cell:last-child .ls-ticks { margin-left: 26px; }
+.ls-row .icon { position: absolute; top: 50%; right: -26px; margin-top: -17px; }   /* centre = half the 18px gap past the cell */
 @media (max-width: 760px) {
   .ls-row { display: flex; align-items: center; gap: 10px; margin: 8px 6px 0 0; }
   .ls-row .ls-bar { flex: 1; margin: 0 0 0 6px; } .ls-row .icon { position: static; flex: none; margin: 0; order: -1; }
-  .ls-cell:first-child .ls-ticks { margin-left: 50px; }   /* the ticks line up with the shortened bar */
+  .ls-cell:first-child .ls-ticks { margin: 6px 6px 0 50px; }   /* the ticks line up with the shortened bar */
+  .ls-cell:last-child .ls-bar { margin: 14px 6px 0; } .ls-cell:last-child .ls-ticks { margin-left: 6px; }
 }

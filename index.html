@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=171">
+<link rel="stylesheet" href="assets/style.css?v=172">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -110,7 +110,7 @@
           <figure class="tsr-cell tsr-in"><canvas id="tsin" width="640" height="360" style="background-image: url(scenes/tsr_wo30772_k4s6/poster.jpg)"></canvas>
             <figcaption><span>What Aion sees: a frame every <span id="tsgap">0.4</span>&nbsp;s</span><span class="tsr-spd">0.5&times; speed</span></figcaption></figure>
           <figure class="tsr-cell"><div id="tsv" class="tsr-view"><div class="hint">Drag to orbit · click, then scroll to zoom</div><div class="tsr-load" id="tsload">Loading 4D&hellip;</div></div>
-            <figcaption class="tsr-ctl"><span class="tsr-ql">Queried at</span><span class="tsr-sw"><input type="range" id="tsq" class="tsr-slider" min="0" max="1000" step="1" value="1000" aria-label="Query rate"><span class="tsr-stops" id="tsstops"></span></span></figcaption></figure>
+            <figcaption class="tsr-ctl"><button class="icon" id="tsplay" aria-label="Pause"></button><span class="tsr-ql">Queried at</span><span class="tsr-sw"><input type="range" id="tsq" class="tsr-slider" min="0" max="1000" step="1" value="1000" aria-label="Query rate"><span class="tsr-stops" id="tsstops"></span></span></figcaption></figure>
         </div>
       </div>
       <h3 class="subh" id="between">Learning from asynchronous sensors</h3>
@@ -573,6 +573,7 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
   const tv = new Viewer4D($('tsv'), { status: (on) => { $('tsload').style.display = on ? 'flex' : 'none'; }, progress: (p) => { $('tsload').textContent = `Loading 4D… ${Math.round(100 * p)}%`; },
     loaded: (m) => setup(m), spriteLoaded: () => { fr = -1; }, frame: () => {} }, { occ: true, occGap: 1e9, trail: 24, trkShow: 500, mvScale: 1.4 });
   const M = () => tv.meta;
+  $('tsplay').onclick = () => { tv.playing = !tv.playing; $('tsplay').ariaLabel = tv.playing ? 'Pause' : 'Play'; };   // the frames panel follows the viewer's clock: one button pauses both
   const setup = (m) => {
     const step = m.qstep, hz = m.fps, ne = m.enc.length; spr = tv.sprite; fr = -1;
     $('tsgap').textContent = (step / hz).toFixed(1);
@@ -586,7 +587,7 @@ document.querySelectorAll('#tctabs .tcth').forEach(b => b.addEventListener('clic
     sl.oninput = () => { const v = +sl.value / 1000; let b = 0; pos.forEach((p, i) => { if (Math.abs(p - v) < Math.abs(pos[b] - v)) b = i; }); set(b); };   // snap to the nearest stop
     sl.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); set(Math.max(0, Math.min(rates.length - 1, qi + d))); } };
     $('tsstops').innerHTML = rates.map(([k], i) => `<span class="${i === rates.length - 1 ? 'end' : ''}" style="left:${100 * pos[i]}%"></span>`).join('');   // every stop labelled; filled in by set()
-    set(rates.length - 1); tv.speed = +(box.dataset.speed || 0.5); tv.playing = true;   // slower than real time: the gaps are easier to see
+    set(rates.length - 1); tv.speed = +(box.dataset.speed || 0.5); tv.playing = true; $('tsplay').ariaLabel = 'Pause';   // slower than real time: the gaps are easier to see
   };
   const draw = () => {
     const m = M();
