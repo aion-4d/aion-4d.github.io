@@ -71,11 +71,21 @@ export class Viewer4D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true; this.controls.dampingFactor = 0.08;
     // the wheel scrolls the page unless the reader engaged the viewer (click / drag inside, until the pointer leaves) or holds
-    // Ctrl/Cmd (trackpad pinch sends Ctrl+wheel): a big embedded view must not trap page scrolling
-    { let eng = false; this.controls.enableZoom = false;
-      el.addEventListener('pointerdown', () => { eng = true; this.controls.enableZoom = true; }, true);
-      el.addEventListener('pointerleave', () => { eng = false; this.controls.enableZoom = false; });
-      el.addEventListener('wheel', (e) => { this.controls.enableZoom = eng || e.ctrlKey || e.metaKey; }, { capture: true, passive: true }); }
+    // Ctrl/Cmd (trackpad pinch sends Ctrl+wheel): a big embedded view must not trap page scrolling.
+    // Wheel zoom is ours, not OrbitControls': r160 zooms by |deltaY| / (100 * dpr) per event, so trackpad scrolls and pinches (a few px
+    // per event) barely moved, and Retina halved it. Here each event adds k * delta (px) to a log-distance goal, capped per event so
+    // a Ctrl + mouse notch stays one step, and tick() eases it in. OrbitControls keeps touch pinch.
+    { let eng = false;
+      el.addEventListener('pointerdown', () => { eng = true; }, true);
+      el.addEventListener('pointerleave', () => { eng = false; });
+      this.zq = 0;
+      el.addEventListener('wheel', (e) => {
+        e.stopPropagation();                                // OrbitControls never sees the wheel
+        if (!(eng || e.ctrlKey || e.metaKey)) return;       // not engaged: the page scrolls
+        e.preventDefault();
+        const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), cap = 0.25;
+        this.zq += Math.max(-cap, Math.min(cap, d * (e.ctrlKey ? 0.01 : 0.002)));   // pinch: ~1:1 with the fingers; scroll: ~18% a mouse notch
+      }, { capture: true, passive: false }); }
     this.t = 0; this.playing = true; this.speed = 1; this.size = 1.0;
     this.layers = { scene: true, movers: true, tracks: true, cams: true };
     this.group = new THREE.Group(); this.scene.add(this.group);
@@ -351,6 +361,9 @@ export class Viewer4D {
     if (this.anim) { const a = this.anim, k = Math.max(0, Math.min(1, (performance.now() - a.t0) / a.dur)), e = k * k * k * (k * (6 * k - 15) + 10);   // smootherstep: soft start and landing
       this.camera.position.lerpVectors(a.from.pos, a.to.pos, e); this.controls.target.lerpVectors(a.from.tgt, a.to.tgt, e);
       if (a.fov0 !== a.fov1) { this.camera.fov = a.fov0 + (a.fov1 - a.fov0) * e; this.camera.updateProjectionMatrix(); } if (k >= 1) this.anim = null; }
+    if (this.zq && !this.anim) { const c = this.controls, a = Math.abs(this.zq) < 1e-4 ? this.zq : this.zq * 0.3; this.zq -= a;   // wheel zoom, eased
+      const off = this.camera.position.clone().sub(c.target), r = THREE.MathUtils.clamp(off.length() * Math.exp(a), c.minDistance, c.maxDistance);
+      this.camera.position.copy(c.target).addScaledVector(off.normalize(), r); }
     this.controls.update(); this.renderer.render(this.scene, this.camera);
   }
 }

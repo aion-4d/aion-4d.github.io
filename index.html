@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=169c">
+<link rel="stylesheet" href="assets/style.css?v=170">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -119,19 +119,20 @@
         <div class="ls-pair">
           <figure class="ls-cell">
             <div class="ls-stage"><canvas id="lscvA" aria-label="A spinning LiDAR's returns landing column by column, each at its own time"></canvas></div>
-            <div class="ls-bar" id="lsbar"><canvas id="lshist"></canvas><div class="ls-span" id="lsspan"></div><div class="ls-img" id="lsimg"></div>
+            <div class="ls-bar" id="lsbar" role="slider" tabindex="0" aria-label="Scrub both panels"><canvas id="lshist"></canvas><div class="ls-span" id="lsspan"></div><div class="ls-img" id="lsimg"></div>
               <div class="ls-mk" id="lsmk"></div></div>
             <div class="fcticks ls-ticks"><span id="lst0">image time</span><span id="lst1"></span></div>
             <figcaption class="ls-cap">Training: raw LiDAR returns, each at its own time</figcaption>
           </figure>
           <figure class="ls-cell">
             <div class="ls-stage"><canvas id="lscvB" aria-label="The sweep's depth edges move onto the image edges as Aion predicts dense depth at the image time"></canvas></div>
-            <div class="ls-bar" id="lsbarB"><canvas id="lshistB"></canvas><div class="ls-span" id="lsspanB"></div><div class="ls-img" id="lsimgB"></div>
+            <div class="ls-bar" id="lsbarB" role="slider" tabindex="0" aria-label="Scrub both panels"><canvas id="lshistB"></canvas><div class="ls-span" id="lsspanB"></div><div class="ls-img" id="lsimgB"></div>
               <div class="ls-mk" id="lsmkB"></div></div>
             <div class="fcticks ls-ticks"><span id="lst0B">image time</span><span id="lst1B"></span></div>
             <figcaption class="ls-cap">Inference: any query pattern, from raw sweep to dense depth image</figcaption>
           </figure>
         </div>
+        <div class="ls-ctl"><button class="icon" id="lsplay" aria-label="Pause"></button><span class="ls-hint">Click a panel to pause · drag either marker to scrub both</span></div>
       </div>
       <h3 class="subh" id="fccompare">3D track forecasting</h3>
       <p class="lede">Queried past the last frame, Aion forecasts where any pixel will move in 3D, outperforming <a href="#results" data-task="3D track forecasting">dedicated forecasting methods</a>. The future 3D tracks are shown projected into the video.</p>
@@ -213,14 +214,14 @@
 }</code></pre></div>
   </section>
 </main>
-<script src="assets/lidar.js?v=44" defer></script>
+<script src="assets/lidar.js?v=45" defer></script>
 <script src="assets/results.js?v=47" defer></script>
 <script src="assets/pillnav.js?v=10" defer></script>
 <script src="assets/hero.js?v=5" defer></script>
 
 
 <script type="module">
-import { Viewer4D } from './assets/viewer.js?v=58';
+import { Viewer4D } from './assets/viewer.js?v=59';
 const SCENES = [   // [id, label, az, el, zoom, pad, centreMix, bg, pan]: default view fits the movers' path and the cameras (pad scales the margin), tuned per scene
   // order (user's): dancing, flamingo, breakdance, car turn, cat; then alternating kinds of motion
   ['dancing', 'Dancing', 15, 8, 1.2, 1.0, undefined, undefined, [0, 0.1]], ['flamingo', 'Flamingo', 0, 20, 1.2, 0.85, 0], ['breakdance', 'Breakdance', 15, 18, 1.5, 1.05], ['car-turn', 'Car turn', 25, 18, 1.5, 0.75],

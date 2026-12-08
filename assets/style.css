@@ -804,3 +804,13 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
   .cmprow > .cmpbar { flex: 1 1 auto; }
   .cmprow > .tcthumbs { flex: none; }
 }
+
+/* LiDAR figure controls: one play/pause for both panels; either bar scrubs both (lidar.js) */
+.ls-bar { cursor: grab; touch-action: none; }
+.ls-bar::before { content: ""; position: absolute; inset: -12px -8px; }   /* a finger-sized hit area round the thin bar */
+.ls-bar.drag { cursor: grabbing; }
+.ls-bar:focus-visible { outline: 2px solid #4a7fd6; outline-offset: 6px; }
+.ls-stage { cursor: pointer; }
+.ls-ctl { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
+.ls-ctl .icon { flex: none; }
+.ls-hint { font-size: 13px; color: var(--muted); }

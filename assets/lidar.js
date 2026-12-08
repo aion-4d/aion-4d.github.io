@@ -1,6 +1,7 @@
 // Continuous-time figure (#between): two looping panels. Data: media/lidar
 // (Waymo Open clip, the paper's Fig. 5 scene; return times inferred from Waymo's per-return vehicle poses).
-// Two loops of the same length on one clock (they play in step; clicking either pauses both):
+// Two loops of the same length on one clock (they play in step). One play/pause for both (the button under the pair, or a click
+// on either picture); dragging either bar's marker seeks both panels to the same moment and pauses:
 //   A Raw LiDAR sweep (6.4 s), one clock (ms after the image) drives the beam, the car and the bar marker:
 //     0-1.6 image time -> first return (the car drives on, the beam turns towards the camera view); 1.6-4.0 the recorded
 //     returns land column by column, each at its own time, and the sweep's pink depth edges and the white RGB edges are
@@ -183,7 +184,31 @@
   new ResizeObserver(resize).observe(cvA);
   const io = new IntersectionObserver((es) => es.forEach(e => { (e.target === cvA ? A : B).vis = e.isIntersecting; }), { rootMargin: '100px' });
   io.observe(cvA); io.observe(cvB);
+  // controls. A's marker is its clock (ms after the image); B's slides from the returns' mean time to the image time. Each bar maps the
+  // pointer back through its own marker formula to the shared loop time (0-4.0 s, the part where the markers move), so the grabbed
+  // marker follows the pointer and the other panel shows the same moment.
+  const btn = $('lsplay');
+  const setPlay = (on) => { A.play = B.play = on; if (btn) btn.ariaLabel = on ? 'Pause' : 'Play'; };
+  const seek = (t) => { A.t = B.t = Math.min(Math.max(t, 0), 4.0); drawA(); drawB(); };
+  const tA = (ms) => ms <= 0 ? 0 : ms <= tr[0] ? 1.6 * ms / tr[0] : 1.6 + 2.4 * Math.min((ms - tr[0]) / (tr[1] - tr[0]), 1);   // inverse of drawA's clock
+  const unio = (q) => q < 0.5 ? Math.cbrt(q / 4) : 1 - Math.cbrt(2 * (1 - q)) / 2;                                       // inverse of inout
+  const tB = (ms) => 4.0 * unio(Math.min(Math.max(1 - ms / tmid, 0), 1));                                              // inverse of drawB's marker
+  for (const [bar, inv] of [[$('lsbar'), tA], [$('lsbarB'), tB]]) {
+    const at = (e) => { const r = bar.getBoundingClientRect(); return inv(TMIN + (e.clientX - r.left) / r.width * (TMAX - TMIN)); };
+    bar.addEventListener('pointerdown', (e) => { if (!J) return; e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('drag'); setPlay(false); seek(at(e)); });
+    bar.addEventListener('pointermove', (e) => { if (J && bar.hasPointerCapture(e.pointerId)) seek(at(e)); });
+    for (const ev of ['pointerup', 'pointercancel']) bar.addEventListener(ev, () => bar.classList.remove('drag'));
+    bar.addEventListener('keydown', (e) => {
+      if (!J) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setPlay(!A.play); return; }
+      const k = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key]; if (k == null) return;
+      e.preventDefault(); setPlay(false); seek(Math.min(A.t, 4.0) + k);
+    });
+  }
+  btn?.addEventListener('click', () => setPlay(!A.play));
+  for (const cv of [cvA, cvB]) cv.addEventListener('click', () => setPlay(!A.play));
+
   window.lsState = () => ({ A: { ...A }, B: { ...B } });
-  window.lsSeek = (ta, tb) => { if (ta != null) { A.t = ta; A.play = false; drawA(); } if (tb != null) { B.t = tb; B.play = false; drawB(); } };
+  window.lsSeek = (ta, tb) => { setPlay(false); if (ta != null) { A.t = ta; drawA(); } if (tb != null) { B.t = tb; drawB(); } };
   requestAnimationFrame(frame);
 })();
