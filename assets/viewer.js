@@ -217,7 +217,8 @@ export class Viewer4D {
     if (ctr.lo && view.bg) { const sb = med('static_pos', meta.n_static); if (sb && sb.lo) { const k = view.bg; ctr.lo = ctr.lo.clone().min(ctr.lo.clone().lerp(sb.lo, k)); ctr.hi = ctr.hi.clone().max(ctr.hi.clone().lerp(sb.hi, k)); } }   // view.bg (0..1): also fit (that fraction of the way to) the background's 5-95% box
     const fitR = ctr.lo && view.fit !== false ? 0.5 * ctr.hi.clone().sub(ctr.lo).length() : 0, fitD = (view.pad ?? 1.15) * fitR / Math.tan(THREE.MathUtils.degToRad(19));
     if (ctr.lo && view.cams !== false && view.fit !== false) { const bc = ctr.lo.clone().add(ctr.hi).multiplyScalar(0.5); ctr.lerp(bc, view.centreMix ?? 0.5); }   // look between the movers and the box centre: movers stay central, cameras in frame
-    const dir = cpos.clone().sub(ctr); const dist = Math.max(Math.max(dir.length(), 0.3) * (view.zoom ?? 1.5), fitD);
+    const dir = cpos.clone().sub(ctr); let dist = Math.max(Math.max(dir.length(), 0.3) * (view.zoom ?? 1.5), fitD);
+    { const ra = view.refAspect ?? 1.6, a = this.camera.aspect || ra; if (a < ra) dist *= Math.pow(ra / a, 0.6); }   // views are tuned on wide panels: on a narrower one (phones) pull back, part way, so the sides stay in
     dir.normalize().applyAxisAngle(up, THREE.MathUtils.degToRad(view.az ?? 0));
     const right = new THREE.Vector3().crossVectors(up, dir).normalize();
     dir.applyAxisAngle(right, -THREE.MathUtils.degToRad(view.el ?? 15));

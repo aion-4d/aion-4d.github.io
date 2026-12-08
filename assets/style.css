@@ -840,3 +840,5 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
   .tsr-in figcaption { padding-right: 0; } .tsr-ctl { padding-left: 0; }
   .tsr-ctl > .icon { position: static; align-self: flex-start; margin: -9px 0 0; }
 }
+
+@media (max-width: 640px) { #viewer { height: auto; aspect-ratio: 1 / 1; min-height: 0; } }   /* phones: a square gallery viewer (the tall 68vh panel cropped the scenes' sides) */
