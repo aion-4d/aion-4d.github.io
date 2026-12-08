@@ -28,7 +28,6 @@ h2 { font-size: clamp(20px, 2.6vw, 28px); letter-spacing: -0.01em; margin: 56px 
 .viewer canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .viewer > :not(canvas.gl) { z-index: 3; }
 .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--vmuted); font-size: 14px; z-index: 2; }
-.inset { position: absolute; left: 14px; top: 14px; width: 260px; height: auto; border-radius: 8px; border: 1px solid #d6d9df; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
 .hint { position: absolute; right: 12px; bottom: 10px; color: var(--vmuted); font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 4px; }
 .controls input[type=range]#scrub { flex: 1 1 260px; accent-color: var(--accent); }
@@ -38,16 +37,11 @@ select, .ghost { background: var(--card); color: var(--fg); border: 1px solid va
 .toggles label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .toggles input { accent-color: var(--accent); }
 .toggles .size input { width: 110px; }
-.scenes { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: thin; }
-.scene { flex: 0 0 auto; width: 132px; border: 2px solid transparent; border-radius: 10px; padding: 0; background: var(--card); cursor: pointer; overflow: hidden; color: var(--fg); text-align: left; }
-.scene img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
-.scene span { display: block; font-size: 12px; padding: 5px 8px; font-weight: 500; }
-.scene.on { border-color: var(--accent); }
 
 /* placeholders and grids */
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 @media (max-width: 860px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } .inset { width: 120px; } }
+@media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
 figure { margin: 0; }
 figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .ph { background: var(--card); border: 1px dashed var(--line); border-radius: 10px; aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 8px; }
@@ -132,10 +126,7 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } }
 .grid3 video { width: 100%; display: block; border-radius: 12px; background: var(--card); }
-#pane-video video { display: block; width: auto; max-width: 100%; height: min(62vh, 560px); margin: 0 auto; border-radius: 12px; background: var(--card); }
-#attabs { margin: 12px 0 0; }
 #at { padding-bottom: 6px; }
-#at .scenes { margin-top: 14px; }
 .hero .lead { margin-top: 30px; }
 .split h3 { margin-top: 16px; }
 #scvid, #fcvid, #tcvid, #gcvid { width: 100%; display: block; border-radius: 12px; background: var(--card); }
@@ -143,16 +134,13 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 #povid { width: 100%; display: block; border-radius: 12px; }
 /* comparisons: wider than the text column so the 4 panels read well */
 video.wide { width: min(1320px, 100vw - 32px) !important; max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
-.lede { font-size: 17px; max-width: 760px; }
+.lede { font-size: 17px; max-width: 880px; text-wrap: pretty; }   /* pretty: no one-word / short orphan last lines (falls back to normal wrapping) */
 figcaption, .cap { font-size: 14px; }
 .chapters { justify-content: center; margin-top: 10px; }
 
 /* forecasting comparison: HTML timeline beside the 2x2 video grid */
 .fcwrap { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: center; width: min(1320px, 100vw - 32px); position: relative; left: 50%; transform: translateX(-50%); margin-top: 6px; }
 .fcwrap video { width: 100%; display: block; }
-.fcpill { display: inline-flex; gap: 10px; align-items: baseline; border: 2px solid var(--at); border-radius: 999px; padding: 6px 16px; font-size: 18px; white-space: nowrap; }
-.fcpill span { color: var(--at); }
-.fcpill.fut { border-color: var(--beyond); } .fcpill.fut span { color: var(--beyond); }
 .fcbar { position: relative; height: 10px; margin: 26px 2px 0; border-radius: 5px; background: var(--beyond); cursor: pointer; touch-action: none; }
 .fcbar::before { content: ""; position: absolute; inset: -12px 0; }   /* larger hit area */
 .fcobs { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px 0 0 5px; background: var(--at); }
@@ -173,19 +161,16 @@ figcaption, .cap { font-size: 14px; }
 .cmpbar .icon { flex: none; }
 .cmptl { flex: 1; min-width: 0; }
 .cmptl .fcbar { margin: 0 2px; }
-.cmpbar .fcpill { flex: none; font-size: 15px; padding: 4px 12px; }
 .cmpin { flex: none; margin: 0; width: 132px; position: relative; }
 .cmpin video { width: 100%; display: block; border-radius: 8px; border: 2px solid var(--at); box-sizing: border-box; }
 .cmpin figcaption { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.8); }
-@media (max-width: 640px) { .cmpin { width: 96px; } .cmpbar .fcpill { font-size: 13px; } }
+@media (max-width: 640px) { .cmpin { width: 96px; } }
 .cmpin.fut video { border-color: var(--beyond); }
 .cmpin figcaption { white-space: nowrap; }
 /* small input videos grow on hover (desktop) */
 @media (hover: hover) {
   .cmpin { transition: transform .18s ease; transform-origin: left bottom; z-index: 4; }
   .cmpin:hover { transform: scale(2.4); }
-  .viewer canvas.inset { transition: transform .18s ease; transform-origin: left top; }
-  .viewer canvas.inset:hover { transform: scale(2); }
 }
 
 .slot + .cmpbar, .hero-media .cmpbar { margin-top: 8px; }
@@ -193,7 +178,6 @@ figcaption, .cap { font-size: 14px; }
 .lgenc { position: relative; height: 7px; margin: 6px 2px 0; }
 .lgenc i { position: absolute; top: 0; width: 1px; height: 7px; background: var(--muted); opacity: 0.45; }
 .fcticks .c-ctx { color: var(--at); font-weight: 700; } .fcticks .c-fut { color: var(--beyond); font-weight: 700; }
-.fcpill span { font-weight: 700; }
 .kicker + h2 { margin-top: 6px; }
 /* one-row comparisons: 4 panels in the video (8 px gaps of 2408), names in HTML underneath */
 .cmplab { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0.33%; margin-top: 6px; font-size: 13px; line-height: 1.25; color: var(--fg); text-align: center; }
@@ -209,7 +193,6 @@ figcaption, .cap { font-size: 14px; }
 .cmpin canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 2px solid var(--at); box-sizing: border-box; }
 .cmpin.fut canvas { border-color: var(--beyond); }
 /* the phase pill (context / last frame / forecast) keeps one width, so the timeline beside it doesn't resize */
-.cmpbar .fcpill { min-width: 7.4em; justify-content: center; box-sizing: border-box; }
 /* section headings without the kicker line above: keep the band's top breathing room */
 .band > .wrap > h2:first-child { margin-top: 36px; }
 /* method video: drag zone over the timeline drawn in the video (bar x 480-1540, y ~792 of 1600x900) */
@@ -237,7 +220,7 @@ figcaption, .cap { font-size: 14px; }
 .mq-tok { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin: 0 auto 4px; max-width: 150px; }
 .mq-tok i { height: 10px; border-radius: 2px; background: #c9c3ea; } .mq-tok i:nth-child(3n) { background: #9b8fd6; } .mq-tok i:nth-child(5n) { background: #b4abe2; }
 .mq-outs { display: flex; gap: 5px; } .mq-outs span { flex: 1; text-align: center; border: 1.5px solid #dfe3ea; border-radius: 8px; padding: 4px 0; color: #9aa1ad; font-size: 12px; }
-.mq-outs span.lit { border-color: var(--at); color: #232323; background: #eef3fc; } .mq-outs span.lit.fut { border-color: #c75c1a; }
+.mq-outs span.lit { border-color: var(--at); color: #232323; background: #fff; } .mq-outs span.lit.new { background: #eef3fc; font-weight: 600; } .mq-outs span.lit.fut { border-color: #c75c1a; }
 .mq-query { border: 1.5px solid #dfe3ea; border-radius: 10px; padding: 8px 10px; font-size: 13px; } .mq-query div { color: #6b7280; font-size: 12px; margin-top: 4px; line-height: 1.35; }
 .mq-stage { position: relative; aspect-ratio: 1092 / 550; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
 .mq-vid { position: absolute; inset: 0; overflow: hidden; }
@@ -256,9 +239,6 @@ figcaption, .cap { font-size: 14px; }
 .mq-mk.tgt.fut { border-color: #c75c1a; color: #c75c1a; }
 .mq .fcticks { margin-left: 8px; margin-right: 8px; }
 @media (max-width: 760px) { .mq-body { grid-template-columns: 1fr; } .mq-diag { display: none; } .mq-tl { margin-left: 0; } }
-.mq-clips { display: flex; gap: 6px; margin-top: 8px; }
-.mq-clips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; color: #4b5563; cursor: pointer; }
-.mq-clips button.on { background: #232323; color: #fff; border-color: #232323; }
 .mq .fcticks { margin-top: 34px; }   /* below the t_src label */
 .mq-scenes { margin-top: 12px; padding-bottom: 2px; }   /* clip picker: thumbnails like the 4D gallery */
 .mq-scenes { margin-left: 226px; margin-top: 10px; }   /* the clip picker sits over the 3D view it changes, not over the diagram */
@@ -304,6 +284,7 @@ video.mq-enc { object-fit: contain; background: #fff; padding: 4% 0; box-sizing:
 .mq-fr { position: absolute; top: 0; width: 58px; aspect-ratio: 16 / 9; transform: translate(-50%, -10px); opacity: 0; border-radius: 4px; border: 1px solid #d2d6de;
   background-repeat: no-repeat; box-shadow: 0 1px 4px rgba(0,0,0,.12); transition: transform .35s ease, opacity .35s ease; }
 .mq-fr.in { opacity: 1; transform: translate(-50%, 0); }
+.mq-fr.cur { border: 2px solid var(--at); box-shadow: 0 0 0 2px rgba(74,128,214,.25), 0 1px 4px rgba(0,0,0,.12); }   /* the frame the input inset is showing */
 .mq-fr::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 34px; background: #c3c8d1; }
 .mq-bar { margin-top: 30px; }
 .mq-viewer { transition: opacity .45s ease; } .mq-viewer.fadein { opacity: 0; transition: none; }
@@ -327,6 +308,7 @@ video.mq-enc { object-fit: contain; background: #fff; padding: 4% 0; box-sizing:
 .tsr-ticks { position: absolute; inset: 0; border-radius: 5px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--at) 0 3px, transparent 3px var(--tsr-gap, 4%)); }
 .tsr-f { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); }
 .tsr-in .tsr-f { color: var(--at); }
+.tsr-spd { font-size: 12px; white-space: nowrap; color: var(--muted); opacity: .7; }   /* playback speed is labelled only where the text states real times (here: a frame every 0.4 s) */
 .tsr-r { display: inline-flex; align-items: center; gap: 10px; }
 .tsr-key { font-size: 13px; }
 .tsr-key i { display: inline-block; vertical-align: middle; margin-right: 6px; }
@@ -342,8 +324,6 @@ video.mq-enc { object-fit: contain; background: #fff; padding: 4% 0; box-sizing:
 .mq-step { padding: 6px 13px; }   /* no step numbers: Encode -> Query group already reads in order */
 /* comparison pickers: thumbnail cards like the 4D gallery (they keep class .tab for the switching code) */
 .cmp-scenes { margin-top: 4px; }
-.cmp-scenes .scene.tab { border: 2px solid transparent; border-radius: 10px; padding: 0; background: var(--card); color: var(--fg); font: inherit; width: 132px; }
-.cmp-scenes .scene.tab.on { border-color: var(--accent); background: var(--card); color: var(--fg); }
 /* 4D scene representation: square tokens; the decoder is a slim box, smaller than the encoder */
 .mq-rep .mq-tok { display: grid; grid-template-columns: repeat(8, 13px); gap: 3px; justify-content: center; width: auto; max-width: none; }
 .mq-rep .mq-tok i { width: 13px; height: 13px; border-radius: 3px; }
@@ -375,7 +355,7 @@ video.mq-enc.dissolve { background: transparent; }
 .cmp > video { aspect-ratio: 2408 / 398; object-fit: cover; background: #fff; }
 /* sensors: LiDAR sweep -> image time -> dense depth (canvas figure, pills + query-time bar like the other sections) */
 .ls-stage { position: relative; aspect-ratio: 675 / 346; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #1b1d22; }
-.ls-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+.ls-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ls-bar { position: relative; height: 8px; margin: 14px 6px 0; border-radius: 5px; background: #eceef2; }
 .ls-bar canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 5px; pointer-events: none; }
 .ls-span { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: rgba(255, 65, 164, .35); pointer-events: none; }
@@ -408,7 +388,6 @@ video.mq-enc.dissolve { background: transparent; }
 .nm-v.lose { color: #6b7280; font-weight: 500; }
 .nm-na { grid-column: 2 / 4; color: #9aa1ad; font-size: 12px; }
 .nm-src { margin-top: 4px; font-size: 11.5px; color: #9aa1ad; }
-.nm-tip { position: absolute; z-index: 10; transform: translate(-50%, -100%); pointer-events: none; opacity: 0; transition: opacity .1s; background: #15171c; color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
 .nm-grid { grid-template-columns: repeat(6, 1fr); } .nm-card { grid-column: span 2; } .nm-card:nth-child(n+4) { grid-column: span 3; }
 @media (max-width: 900px) { .nm-grid { grid-template-columns: 1fr; } .nm-card, .nm-card:nth-child(n+4) { grid-column: auto; } }
 .nm-h b { white-space: nowrap; } .nm-h span { white-space: nowrap; }
@@ -422,7 +401,6 @@ video.mq-enc.dissolve { background: transparent; }
 .nm-bar .nm-tr i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: #c7ccd4; }
 .nm-bar.ours { color: #15171c; font-weight: 600; } .nm-bar.ours .nm-tr i { background: var(--accent); } .nm-bar.ours .nm-v { color: var(--accent); }
 .nm-bar .nm-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: inherit; color: inherit; }
-.nm-bar:hover .nm-tr i { filter: brightness(.9); }
 .nm-src { margin-top: 6px; line-height: 1.35; }
 .nm-bar { grid-template-columns: 172px 1fr 40px; gap: 8px; }
 .nm-card { padding: 12px 14px 10px; }
@@ -471,7 +449,6 @@ video.mq-enc.dissolve { background: transparent; }
 .cmpin.fut { box-shadow: none; }
 /* nav jumps: land each section title ~20 px below the sticky header (53 px) */
 main section[id], #results, #numbers { scroll-margin-top: 73px; }
-.nm-src { cursor: help; }
 /* footnote pinned to the card's bottom-left, whatever the number of bars */
 .nm-card { display: flex; flex-direction: column; } .nm-card .nm-src { margin-top: auto; padding-top: 6px; }
 /* carousel arrows on the visuals (pillnav.js): edges of the strip videos, How it works stage, 4D gallery viewer */
@@ -488,6 +465,7 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 @keyframes nudge { 0% { box-shadow: 0 0 0 0 rgba(59,111,216,.45); } 70% { box-shadow: 0 0 0 10px rgba(59,111,216,0); } 100% { box-shadow: 0 0 0 0 rgba(59,111,216,0); } }
 .nudge { animation: nudge 1.1s ease-out 3; }
 .mq-viewer .hint { z-index: 4; }
+.tsr-view .hint { z-index: 4; color: #6b7280; pointer-events: none; background: rgba(255,255,255,.85); padding: 4px 6px; border-radius: 4px; right: 8px; bottom: 8px; }
 #viewer { height: min(68vh, 600px); min-height: 380px; }   /* gallery viewer: ~16:9 at desktop widths (was 82vh) */
 /* Results: one task at a time. Task menu on the left (plain list), one wide chart on the right; bars share a fixed-height
    area (row height --rh set by results.js), so switching tasks never moves the page. Phone: the menu becomes a pill row. */
@@ -573,8 +551,111 @@ main section[id], #results, #numbers { scroll-margin-top: 73px; }
 .tsr-ctl { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .tsr-ql { font-size: 14px; color: var(--muted); }
 .tsr-slider { flex: 1; min-width: 80px; accent-color: var(--fg); }
-.tsr-ctl .tsr-ql { white-space: nowrap; } .tsr-ctl .icon { flex: none; }
+.tsr-ctl .tsr-ql { white-space: nowrap; align-self: flex-start; line-height: 18px; }   /* "Queried at" label, level with the slider track */ .tsr-ctl .icon { flex: none; }
 .tsr-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .tsr-sw { flex: 1; min-width: 100px; display: flex; flex-direction: column; }
 .tsr-sw .tsr-slider { width: 100%; margin: 0; }
-.tsr-stops { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 2px; font-variant-numeric: tabular-nums; }
+.tsr-stops { position: relative; height: 15px; margin: 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tsr-stops span { position: absolute; top: 0; transform: translateX(-50%); line-height: 15px; white-space: nowrap; }
+.tsr-stops span.on { color: var(--fg); font-weight: 600; }
+.tsr-stops span.end { transform: translateX(calc(-100% + 0.8em)); }   /* last stop: keep "30 Hz" inside the bar */
+/* inline edge-colour key in the LiDAR lede: a short stroke in the edge colour with a light 1px outline (so the white one reads on the page) */
+.edge-sw { display: inline-block; width: 17px; height: 5px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(21, 23, 28, .38); vertical-align: 3px; margin: 0 3px; }
+.edge-sw.pink { background: #ff41a4; } .edge-sw.white { background: #fff; }
+/* in-text links in ledes (e.g. TSR -> Results "Long-video tracking"): page accent, quiet underline */
+.lede a { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(21, 23, 28, .28); text-underline-offset: 4px; transition: text-decoration-color .15s; }
+.lede a:hover { text-decoration-color: currentColor; }
+/* LiDAR panel captions (what each panel is: training input vs a query at the image time), same voice as the TSR captions */
+.ls-cap { margin: 10px 6px 0; font-size: 14px; color: var(--muted); }
+/* the selected task's time regime (at / between / beyond), after its metric, in the hero colours */
+.nm-h .nm-reg { font-style: normal; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.nm-h .nm-reg::before { content: "\00b7"; color: var(--muted); font-weight: 400; margin-right: 6px; }
+
+/* results: bar chart of the mean over benchmarks by default; footer switch shows the per-benchmark table */
+.nm-foot { align-items: center; } .nm-foot .nm-vw { margin-left: auto; flex: none; }
+.nm-one .nm-foot .nm-vw button { font-size: 11.5px; padding: 4px 9px; }
+.nm-tabwrap { overflow-x: auto; margin: 0 8px; }
+.nm-tabwrap .nm-tab { table-layout: fixed; margin-top: 0; }
+.nm-tabwrap .nm-tab th:first-child { width: 30%; }
+.nm-tabwrap .nm-tab th, .nm-tabwrap .nm-tab td { padding: 3px 12px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {   /* narrow: let the per-benchmark table scroll sideways instead of clipping columns */
+  .nm-tabwrap { margin: 0; }
+  .nm-tabwrap .nm-tab { table-layout: auto; min-width: 560px; }
+  .nm-tabwrap .nm-tab th:first-child { width: auto; }
+  .nm-tabwrap .nm-tab th, .nm-tabwrap .nm-tab td { padding: 3px 8px; white-space: nowrap; }
+}
+/* clip pickers (How it works, forecasting, qualitative comparisons): one centred strip of input thumbnails under each panel.
+   No fading and no hover zoom (on this page, dimmed means "future"): the selected one is slightly larger and plays its input. */
+.tcthumbs { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
+.tcth { position: relative; flex: none; width: 120px; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; transition: width .2s ease; }
+.tcth.on { width: 148px; }
+.tcth img, .tcth video, .tcth canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 8px; box-sizing: border-box; }
+.tcth.on img { visibility: hidden; }
+.tcth video, .tcth canvas { border: 2px solid var(--at); transition: opacity .35s ease, filter .35s ease; }
+.tcth:not(.on) video, .tcth:not(.on) canvas { display: none; }
+.tcth:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* while the selected thumbnail shows the withheld true future (forecasting): dimmed, orange outline, captioned */
+.tcth .thcap { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.8); white-space: nowrap; pointer-events: none; }
+.tcth:not(.fut) .thcap { display: none; }
+.tcth.fut video, .tcth.fut canvas { opacity: .5; filter: saturate(.35); border-color: transparent; }
+.tcth.fut::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--beyond); border-radius: 8px; pointer-events: none; }
+.tcth.noin canvas, .tcth.noin .thcap { visibility: hidden; } .tcth.on.noin img { visibility: visible; }   /* How it works: no frame yet */
+@media (max-width: 640px) { .tcthumbs { gap: 8px; } .tcth { flex: 1 1 0; width: auto; min-width: 0; } .tcth.on { flex-grow: 1.25; } }   /* phones: three in one row */
+/* How it works header: only the Encode / Query steps */
+.mq-head:empty { display: none; } .mq-top { justify-content: flex-start; }
+@media (min-width: 641px) { .mq-tl > #mqplay { margin-top: 20px; } }   /* centre play on the bar line (the frame strip sits above the bar, the ticks below) */
+/* hero: one looping reel (hero_montage.py), timeline and end card baked in on white */
+.hero-media video.hero-reel { background: #fff; border-radius: 0; }
+/* ---- unified scrubbers (the hero-timeline look; overrides the older bar rules above): a thin grey track, a fill up to a hollow round
+   head (blue in the context, orange past the last frame), the future as a dashed orange line (solid once the head passes), colour-coded labels, no ticks.
+   JS sets --p (head position) and --sp (context:future split) on the bar, and .fut once the head is past the last frame. ---- */
+.fcbar, .mq-bar { --p: 0%; --sp: 100%; height: 16px; background: none; border-radius: 0; }
+.fcbar { margin-top: 20px; }
+.fcobs, .mq-ctx { top: 7px; bottom: auto; height: 2px; background: var(--line); border-radius: 1px; }
+.fcbar:not(.plain)::after, .mq-bar::after { content: ""; position: absolute; left: var(--sp); right: 0; top: 7px; height: 2px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--beyond) 0 7px, transparent 7px 12px); opacity: .8; }   /* even dashes (the forecasts are drawn solid, not faded); the head's orange fill covers them as it passes */
+.tl-f, .tl-g { position: absolute; top: 6px; height: 4px; pointer-events: none; }
+.tl-f { left: 0; width: min(var(--p), var(--sp)); background: var(--at); border-radius: 2px; }
+.tl-g { left: var(--sp); width: max(0%, calc(var(--p) - var(--sp))); background: var(--beyond); border-radius: 0 2px 2px 0; }
+.mq-bar.noq .tl-f, .mq-bar.noq .tl-g, .mq-cut { display: none; }
+/* plain bars (qualitative comparisons, mini players): grey track, blue fill (.fcobs is the progress there) */
+.fcbar.plain { background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
+.fcbar.plain .fcobs { top: 6px; height: 4px; background: var(--at); border-radius: 2px; }
+/* heads */
+.fcknob, .mq-mk.tgt { top: 8px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--at); border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 23, 28, .18); box-sizing: border-box; transition: border-color .15s, transform .15s; }
+.fcbar.fut .fcknob, .mq-mk.tgt.fut { border-color: var(--beyond); }
+.fcbar:hover .fcknob, .mq-bar:hover .mq-mk.tgt { transform: scale(1.15); }
+.mq-mk.tgt { color: var(--fg); } .mq-mk.tgt::after { display: none; } .mq-mk.tgt.fut { color: #c75c1a; }
+.mq-mk.src { top: 8px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 0; background: var(--at); }
+.mq-mk span { font-size: 11px; font-weight: 600; border-width: 1px; padding: 2px 6px; }
+.mq-mk.src span { top: 15px; } .mq-mk.tgt span { bottom: 17px; }
+.mq-fr::after { display: none; }   /* no stems: the frames sit at their times above the bar */
+/* labels */
+.fcticks { font-size: 12px; } .fcticks .c-ctx, .fcticks .c-fut { font-weight: 500; }
+/* range inputs (4D gallery time, TSR query rate): same track and head */
+.controls input[type=range]#scrub, .tsr-slider { --p: 0%; -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; accent-color: auto; }
+#scrub::-webkit-slider-runnable-track, .tsr-slider::-webkit-slider-runnable-track { height: 4px; border: 0;
+  background: linear-gradient(var(--tlc, var(--at)), var(--tlc, var(--at))) left center / var(--p) 4px no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
+#scrub::-moz-range-track, .tsr-slider::-moz-range-track { height: 2px; background: var(--line); border: 0; }
+#scrub::-moz-range-progress, .tsr-slider::-moz-range-progress { height: 4px; background: var(--tlc, var(--at)); border-radius: 2px; }
+#scrub::-webkit-slider-thumb, .tsr-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff;
+  border: 2px solid var(--tlc, var(--at)); box-shadow: 0 1px 3px rgba(20, 23, 28, .18); box-sizing: border-box; transition: transform .15s; }
+#scrub::-moz-range-thumb, .tsr-slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--tlc, var(--at));
+  box-shadow: 0 1px 3px rgba(20, 23, 28, .18); box-sizing: border-box; }
+#scrub:hover::-webkit-slider-thumb, .tsr-slider:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.tsr-slider { --tlc: var(--between); }   /* query rate: the 'between' colour (densifying between the input frames) */
+/* LiDAR timing bars: same weight; the return-time histogram stays as the track */
+.ls-bar { height: 6px; border-radius: 3px; background: #f0f1f4; }
+.ls-bar canvas { border-radius: 3px; }
+.ls-span { border-radius: 3px; }
+.ls-img { top: -4px; bottom: -4px; width: 1px; margin-left: -0.5px; background: #9aa1ad; }
+.ls-mk { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-width: 2px; box-shadow: 0 1px 3px rgba(20, 23, 28, .18); }
+.ls-mk.at { border-color: var(--fg); } .ls-mk.at::after { display: none; }
+
+/* 4D gallery scene picker: the same thumbnails as the other pickers, but 13 of them, so the strip scrolls sideways when they do not fit (centred when they do) */
+.gthumbs { justify-content: flex-start; overflow-x: auto; margin-top: 4px; padding: 4px 2px 8px; scrollbar-width: thin; }
+.gthumbs > :first-child { margin-left: auto; } .gthumbs > :last-child { margin-right: auto; }
+.gthumbs .tcth { flex: none; width: 104px; } .gthumbs .tcth.on { width: 136px; }
+.gthumbs > canvas { display: none; }
+@media (max-width: 640px) { .gthumbs .tcth { flex: none; width: 84px; } .gthumbs .tcth.on { width: 112px; } }

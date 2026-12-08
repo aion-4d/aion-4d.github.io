@@ -4,9 +4,9 @@
 // ←/→ also work once a pill / thumbnail has focus.
 (() => {
   const SETS = [
-    { pills: '#mqclips button', host: '.mq-stage', row: 'mqclips' },
-    { pills: '#fctabs .tab', host: '#fcvid', row: 'fctabs' },
-    { pills: '#tctabs .tab', host: '#tcvid', row: 'tctabs' },
+    { pills: '#mqclips .tcth', host: '.mq-stage', row: 'mqclips' },
+    { pills: '#fctabs .tcth', host: '#fcvid', row: 'fctabs' },
+    { pills: '#tctabs .tcth', host: '#tcvid', row: 'tctabs' },
     { pills: '#scenes .scene', host: '#viewer', row: 'scenes' },
     { pills: '#nmtabs .nm-task', host: '#nmchart', row: 'nmtabs' },
   ];

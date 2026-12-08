@@ -27,14 +27,14 @@ const PT_FS = `
   }`;
 const TRK_VS = `
   attribute vec3 iA, iB, iCol; attribute float iT;
-  uniform float uTime, uTrail, uDim, uWidth, uFade; uniform vec2 uRes; varying vec3 vCol; varying float vA;
+  uniform float uTime, uTrail, uDim, uWidth, uFade, uPull, uAmax; uniform vec2 uRes; varying vec3 vCol; varying float vA;
   void main() {   // one screen-space ribbon per track segment (WebGL ignores line width)
     float age = uTime - iT;
     vA = (age < -0.001 || age > uTrail) ? 0.0 : 1.0 - uFade * age / max(uTrail, 1e-3);   // trail fading with age (uFade 0: solid)
-    vA *= uDim; vCol = iCol;
-    // depth-tested against the scene, pulled 3% towards the camera: a track is not hidden by its own object's surface, but nearer
-    // structure (a pole in front of the swing) does hide it
-    vec4 va = modelViewMatrix * vec4(iA, 1.0), vb = modelViewMatrix * vec4(iB, 1.0); va.xyz *= 0.97; vb.xyz *= 0.97;
+    vA *= uDim * uAmax; vCol = iCol;
+    // depth-tested against the scene and pushed 1% behind it (uPull 1.01): the object's own points hide the part of the trail that
+    // crosses it, so tracks show as tails where the object has been instead of covering the reconstruction (uPull 0.97 = on top)
+    vec4 va = modelViewMatrix * vec4(iA, 1.0), vb = modelViewMatrix * vec4(iB, 1.0); va.xyz *= uPull; vb.xyz *= uPull;
     vec4 a = projectionMatrix * va, b = projectionMatrix * vb;
     if (a.w <= 0.0 || b.w <= 0.0) vA = 0.0;
     vec2 d = (b.xy / b.w - a.xy / a.w) * uRes; d = length(d) > 1e-6 ? normalize(d) : vec2(1.0, 0.0);
@@ -90,8 +90,10 @@ export class Viewer4D {
   async fetchProgress(url, signal) {
     const r = await fetch(url, { signal, cache: 'no-cache' }); const n = +r.headers.get('content-length') || 0;
     if (!r.body || !n) return r.arrayBuffer();
-    const rd = r.body.getReader(), out = new Uint8Array(n); let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; out.set(value, got); got += value.length; this.ui.progress?.(got / n); }
+    // content-length is the compressed size when the server gzips (GitHub Pages), so collect chunks instead of preallocating
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; this.ui.progress?.(Math.min(got / n, 1)); }
+    const out = new Uint8Array(got); let o = 0; for (const c of parts) { out.set(c, o); o += c.length; }
     return out.buffer;
   }
 
@@ -177,6 +179,7 @@ export class Viewer4D {
     const right = new THREE.Vector3().crossVectors(up, dir).normalize();
     dir.applyAxisAngle(right, -THREE.MathUtils.degToRad(view.el ?? 15));
     this.camera.position.copy(ctr).addScaledVector(dir, dist);   // camera.up stays world +y (OrbitControls fixes it at construction)
+    if (view.pan) { const sr = new THREE.Vector3().crossVectors(up, dir).normalize(), su = new THREE.Vector3().crossVectors(dir, sr).normalize(), off = sr.multiplyScalar(view.pan[0] * dist).addScaledVector(su, (view.pan[1] || 0) * dist); ctr.add(off); this.camera.position.add(off); }   // view.pan [x, y] (fractions of the viewing distance): move the framing; +x shows more to the right, +y more above
     this.camera.near = 0.01 * dist; this.camera.far = 100 * ext; this.camera.updateProjectionMatrix();
     this.controls.target.copy(ctr); this.controls.update();
     this.home = { pos: this.camera.position.clone(), tgt: ctr.clone() };
@@ -230,7 +233,7 @@ export class Viewer4D {
       g.setAttribute('iCol', new THREE.InstancedBufferAttribute(CI, 3)); g.setAttribute('iT', new THREE.InstancedBufferAttribute(TI, 1)); g.instanceCount = nS;
       const pr = this.renderer.getPixelRatio(), sz = new THREE.Vector2(); this.renderer.getDrawingBufferSize(sz);
       this.tracks = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: TRK_VS, fragmentShader: TRK_FS, transparent: true, depthWrite: false, depthTest: true,
-        uniforms: { uTime: { value: 0 }, uTrail: { value: this.opts.trail ?? Math.min(10, T) }, uFade: { value: 0.85 }, uDim: { value: 1 }, uWidth: { value: 0.9 * pr }, uRes: { value: sz } } }));
+        uniforms: { uTime: { value: 0 }, uTrail: { value: this.opts.trail ?? Math.min(10, T) }, uFade: { value: 0.85 }, uDim: { value: 1 }, uWidth: { value: (this.opts.trkWidth ?? 0.75) * pr }, uPull: { value: this.opts.trkPull ?? 1.01 }, uAmax: { value: this.opts.trkAlpha ?? 0.8 }, uRes: { value: sz } } }));
       this.tracks.frustumCulled = false;
       const hg = new THREE.BufferGeometry(); const HC = new Float32Array(Q * 3);
       for (let q = 0; q < Q; q++) { const c = byTime ? BLUE : hsv(hue[q]); HC[q * 3] = c.r; HC[q * 3 + 1] = c.g; HC[q * 3 + 2] = c.b; }

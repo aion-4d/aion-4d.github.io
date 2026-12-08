@@ -12,7 +12,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = $('ls'); if (!root) return;
-  const M = 'media/lidar/', V = '?v=20';
+  const M = 'media/lidar/', V = '?v=23';
   const cvA = $('lscvA'), cxA = cvA.getContext('2d'), cvB = $('lscvB'), cxB = cvB.getContext('2d');
   const TMIN = -1.5, TMAX = 22, xb = (t) => (t - TMIN) / (TMAX - TMIN);
   const ease = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
@@ -170,8 +170,6 @@
     }
     requestAnimationFrame(frame);
   }
-  const toggle = () => { A.play = B.play = !A.play; };   // click either panel to pause both
-  cvA.addEventListener('click', toggle); cvB.addEventListener('click', toggle);
 
   Promise.all([fetch(M + 'lidar.json' + V).then(r => r.json()), img('base.jpg'), img('dense.jpg')]).then(([j, b, dn]) => {
     J = j; base = b; dense = dn; W = j.w; H = j.h;

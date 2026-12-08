@@ -39,7 +39,7 @@
       ['Aria Digital Twin', { 'Constant velocity': 38.7, 'Video gen. + tracking': 38.9, MolmoMotion: 34.4, MotionForesight: 37.8, [AION]: 26.9 }],
       ['DriveTrack', { 'Constant velocity': 458.4, 'Video gen. + tracking': 416.9, MolmoMotion: 552.2, MotionForesight: 501.6, [AION]: 341.2 }],
       ['Panoptic Studio', { 'Constant velocity': 86.5, 'Video gen. + tracking': 78.9, MolmoMotion: 86.9, MotionForesight: 80.2, [AION]: 34.5 }]] } },
-    { t: 'Long-video tracking', m: '3D-AJ', up: true, u: '', note: 'aligned: one median scale per sequence', badge: 'Aligned', src: 'PointOdyssey, 1,149–4,325 frames; also fastest (13.3 vs ≤ 7.9 FPS)', rows: { all: [
+    { t: 'Long-video 3D tracking', m: '3D-AJ', up: true, u: '', note: 'aligned: one median scale per sequence', badge: 'Aligned', src: 'PointOdyssey, 1,149–4,325 frames; also fastest (13.3 vs ≤ 7.9 FPS)', rows: { all: [
       ['PointOdyssey', { [CT3W]: 5.1, Point4D: 1.0, [TEW]: 2.9, [AION]: 5.8 }]] }, extra: { cols: ['3D-AJ', 'APD<sub>3D</sub>', 'OA', 'FPS'], v: { [CT3W]: [5.1, 9.6, 62.0, 7.9], Point4D: [1.0, 2.4, 60.4, 7.5], [TEW]: [2.9, 6.1, 63.2, 2.2], [AION]: [5.8, 12.0, 73.4, 13.3] } } },
       // table only: the paper's other columns (long-horizon tracking table; all higher is better)
     { t: 'Continuous-time depth', m: 'AbsRel', up: false, u: '', note: 'aligned: median scale per clip', badge: 'Aligned', rows: {
@@ -52,16 +52,19 @@
       binned: true, src: 'mean over 25 ms offset bins up to 100 ms from the nearest frame · Boreas, each return at its own time' },
   ];
   const fmt = (v) => v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(1) : v.toFixed(3).replace(/^0/, '');
-  const tip = document.createElement('div'); tip.className = 'nm-tip'; root.appendChild(tip);
   // two-protocol tasks get an Aligned / Metric switch (remembered per task); the others show their single protocol as a badge
   const PROTO = { '3D tracking': { aligned: 'Official median scaling', metric: 'No alignment; only these baselines predict metric scale' }, 'Video depth': { aligned: 'Scale and shift per sequence', metric: 'No scale alignment; only these baselines predict metric scale' },
                   'Camera pose': { aligned: 'Sim(3) alignment', metric: 'SE(3) alignment, no scale; only these baselines predict metric scale' } };
-  const SHORT = { '3D tracking': 'TAPVid-3D', '3D track forecasting': 'TAPVid-3D-Future', 'Long-video tracking': 'PointOdyssey', 'Continuous-time depth': 'Boreas LiDAR' };
-  const MENU = { '3D track forecasting': '3D forecasting' };
+  const SHORT = { '3D tracking': 'TAPVid-3D', '3D track forecasting': 'TAPVid-3D-Future', 'Long-video 3D tracking': 'PointOdyssey', 'Continuous-time depth': 'Boreas LiDAR' };
+  const MENU = {};   // pills use the task names (same as the page's section titles)
   // one task at a time (a menu of the six tasks + one wide chart, like the other sections' pills); every row is the same height,
   // so tasks with fewer methods just have fewer rows. "Show table" opens that task's per-benchmark numbers under the chart.
+  // tabs ordered by time regime, at / between / beyond (the hero's order; the standard benchmarks first); no group labels (tried: visually busy)
+  const REG = { 'Long-video 3D tracking': 'between', 'Continuous-time depth': 'between', '3D track forecasting': 'beyond', '3D tracking': 'at', 'Video depth': 'at', 'Camera pose': 'at' };
+  const ORD = ['at', 'between', 'beyond'], LAB = { at: 'at input frames', between: 'between frames', beyond: 'beyond the last frame' };   // LAB: the selected task's regime, shown in the chart header only
+  P.sort((a, b) => ORD.indexOf(REG[a.t]) - ORD.indexOf(REG[b.t]));   // stable: task order kept within a group
   const menu = root.querySelector('#nmtabs'), el = root.querySelector('#nmchart').appendChild(document.createElement('div'));   // inner body, so the arrow overlay (pillnav.js) survives re-renders
-  let cur = 0, showTable = false;
+  let cur = 0, showTable = false, view = 'mean';   // view: 'mean' = bar chart of the mean over benchmarks (default), 'bench' = the per-benchmark table
 
   function data(p) {
     const two = !p.rows.all, mode = p.mode || (p.mode = 'aligned');
@@ -80,7 +83,7 @@
         + '</tbody></table>';
     }
     const ranked = d.order.filter(k => !REF(k));
-    const cols = d.rows.map(([ds]) => ds.replace('TUM-dynamics', 'TUM-dyn.')), many = d.rows.length > 1;
+    const cols = d.rows.map(([ds]) => ds), many = d.rows.length > 1;
     const best = d.rows.map(([, v]) => (p.up ? Math.max : Math.min)(...ranked.map(k => v[k])));
     const bm = (p.up ? Math.max : Math.min)(...ranked.map(k => d.mean[k]));
     let h = `<table class="nm-tab"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}${many ? '<th>Mean</th>' : ''}</tr></thead><tbody>`;
@@ -96,33 +99,33 @@
     menu.querySelectorAll('.nm-task').forEach((b, i) => { b.classList.toggle('on', i === cur); b.setAttribute('aria-selected', i === cur); });
     const sw = d.two ? `<span class="nm-sw">${['aligned', 'metric'].map(m => `<button data-m="${m}" class="${m === d.mode ? 'on' : ''}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</span>`
       : `<span class="nm-sw fixed" title="the only protocol for this benchmark"><button class="on" disabled>${p.badge}</button></span>`;
+    const multi = d.rows.length > 1 || !!p.extra, perB = multi && view === 'bench';
+    const vw = multi ? `<span class="nm-sw nm-vw">${[['mean', 'Chart'], ['bench', 'Table']].map(([v, l]) => `<button data-v="${v}" class="${v === view ? 'on' : ''}">${l}</button>`).join('')}</span>` : '';
     const src = typeof p.src === 'object' ? p.src[d.mode] : p.src, proto = PROTO[p.t]?.[d.mode];
-    const parts = [p.note && !d.two ? p.note[0].toUpperCase() + p.note.slice(1) : proto, d.rows.length > 1 && !p.binned ? `mean of ${d.rows.map(([ds]) => ds).join(', ')}` : '', src].filter(Boolean);
-    let short = SHORT[p.t] || d.rows.map(([ds]) => ds.replace('TUM-dynamics', 'TUM-dyn.')).join(', ');
-    if (d.order.some(k => k.endsWith('†'))) short += ' · † author-reported, first 48 frames; not ranked';
-    el.innerHTML = `<div class="nm-h"><b>${p.t}</b><span title="${p.up ? 'higher' : 'lower'} is better">${p.m}${p.u ? ` (${p.u.trim()})` : ''} ${p.up ? '&uarr;' : '&darr;'}</span>${sw}</div>`
-      + `<div class="nm-bars">${d.order.map(k => `<div class="nm-bar${k === AION ? ' ours' : REF(k) ? ' ref' : ''}" data-tip="${d.rows.length > 1 ? d.rows.map(([ds, v]) => `${ds} ${fmt(v[k])}`).join(' · ') : fmt(d.mean[k]) + p.u}">`
-        + `<span class="nm-name">${k === AION ? 'Aion (ours)' : k}</span><span class="nm-tr"><i style="width:${(d.mean[k] / mx * 100).toFixed(1)}%"></i></span><span class="nm-v">${fmt(d.mean[k])}</span></div>`).join('')}</div>`
-      + `<div class="nm-foot"><span class="nm-src" title="${parts.join(' · ')}">${short}</span>`
-      + (d.rows.length > 1 || p.extra ? `<button type="button" class="nm-tt" aria-expanded="${showTable}">${showTable ? 'Hide table' : 'Show table'}</button>` : '') + '</div>'
-      + (showTable && (d.rows.length > 1 || p.extra) ? table(p, d) : '');
-    el.querySelectorAll('.nm-sw button:not([disabled])').forEach(b => b.addEventListener('click', () => { p.mode = b.dataset.m; render(); }));
-    el.querySelector('.nm-tt')?.addEventListener('click', () => { showTable = !showTable; render(); });
+    const parts = [p.note && !d.two ? p.note[0].toUpperCase() + p.note.slice(1) : proto, d.rows.length > 1 && !p.binned && !perB ? `mean of ${d.rows.map(([ds]) => ds).join(', ')}` : '', src].filter(Boolean);
+    // caption: the benchmark list once (as "Mean of ..." in the chart; the table's column headers already name them), plus the suite name if there is one
+    const dsl = d.rows.map(([ds]) => ds).join(', '), mean = !perB && d.rows.length > 1 && !p.binned;
+    const short = [mean ? `Mean of ${dsl}` : '', SHORT[p.t] || (mean || perB ? '' : dsl), d.order.some(k => k.endsWith('†')) ? '† author-reported, first 48 frames' : ''].filter(Boolean).join(' · ');
+    el.innerHTML = `<div class="nm-h"><b>${p.t}</b><span title="${p.up ? 'higher' : 'lower'} is better">${p.m}${p.u ? ` (${p.u.trim()})` : ''} ${p.up ? '&uarr;' : '&darr;'}</span><em class="nm-reg c-${REG[p.t]}">${LAB[REG[p.t]]}</em>${sw}</div>`
+      + (perB ? `<div class="nm-tabwrap">${table(p, d)}</div>` : `<div class="nm-bars">${d.order.map(k => `<div class="nm-bar${k === AION ? ' ours' : REF(k) ? ' ref' : ''}"">`
+        + `<span class="nm-name">${k === AION ? 'Aion (ours)' : k}</span><span class="nm-tr"><i style="width:${(d.mean[k] / mx * 100).toFixed(1)}%"></i></span><span class="nm-v">${fmt(d.mean[k])}</span></div>`).join('')}</div>`)
+      + `<div class="nm-foot"><span class="nm-src" title="${parts.join(' · ')}">${short}</span>${vw}</div>`;
+    el.querySelectorAll('.nm-sw:not(.nm-vw) button:not([disabled])').forEach(b => b.addEventListener('click', () => { p.mode = b.dataset.m; render(); }));
+    el.querySelectorAll('.nm-vw button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; render(); }));
   }
+  const btns = [];
   P.forEach((p, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'nm-task'; b.setAttribute('role', 'tab');
     b.innerHTML = `<span>${MENU[p.t] || p.t}</span>`;
     b.addEventListener('click', () => { if (cur !== i) { cur = i; render(); } });
-    menu.appendChild(b);
+    menu.appendChild(b); btns.push(b);
   });
   render();
+  // in-text links elsewhere on the page (<a href="#results" data-task="…">) open that task's pill, then scroll here
+  document.querySelectorAll('a[data-task]').forEach(a => a.addEventListener('click', (e) => {
+    const i = P.findIndex(p => p.t === a.dataset.task); if (i < 0) return;
+    e.preventDefault(); btns[i].click(); btns[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#results');
+  }));
 
-  root.addEventListener('pointerover', (e) => {
-    const d = e.target.closest('.nm-bar');
-    if (!d) { tip.style.opacity = 0; return; }
-    const b = d.querySelector('.nm-tr').getBoundingClientRect(), rb = root.getBoundingClientRect();
-    tip.textContent = d.dataset.tip; tip.style.opacity = 1;
-    tip.style.left = Math.min(Math.max(b.left + b.width / 2 - rb.left, 150), rb.width - 150) + 'px'; tip.style.top = (b.top - rb.top - 4) + 'px';
-  });
-  root.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
 })();
