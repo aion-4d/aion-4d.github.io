@@ -1,4 +1,4 @@
-// Results (#numbers): one bar chart per task, shown one task at a time from the paper's camera-ready tables (c4rt-paper origin/HEAD dfdd716:
+// Results (#numbers): one bar chart per task, shown one task at a time from the paper's camera-ready tables (c4rt-paper main f89d78d, Dec 4:
 // tables/tracking, geometry, forecasting, long_horizon_tracking; Boreas LiDAR numbers from Sec. 4 / Supp.). Each bar is a method's mean
 // over the benchmarks of that table (named under the card); hover a bar for the per-benchmark values. Aion blue, baselines grey,
 // best first. D4RT (aligned 3D tracking only) is its author-reported numbers on the first 48 frames of each video, marked † (the paper greys them, unranked).
@@ -19,9 +19,9 @@
                ['Panoptic Studio', { [CT3D]: 0.7, [TED]: 0.7, [AION]: 5.9 }]] } },
     { t: 'Video depth', m: 'AbsRel', up: false, u: '', rows: {
       aligned: [['Sintel', geo(.205, .208, .194, .135, .234, .209, .260, .182, .128)],
-                ['Bonn', geo(.037, .042, .109, .034, .045, .042, .041, .055, .030)],
+                ['Bonn', geo(.037, .042, .109, .034, .045, .042, .041, .042, .030)],
                 ['TUM-dynamics', geo(.048, .099, .143, .066, .104, .073, .083, .113, .060)],
-                ['PD4D', geo(.037, .060, .046, .057, .086, .084, .061, .076, .035)]],
+                ['PD4D', geo(.037, .060, .046, .057, .086, .084, .061, .074, .035)]],
       metric: [['Sintel', null],
                ['Bonn', { 'DA3': .112, Any4D: .434, [AION]: .061 }],
                ['TUM-dynamics', { 'DA3': .119, Any4D: .411, [AION]: .080 }],
@@ -29,16 +29,16 @@
     { t: 'Camera pose', m: 'ATE', up: false, u: ' m', rows: {
       aligned: [['Sintel', geo(.074, .135, .084, .118, .210, .137, .136, .165, .036)],
                 ['Bonn', geo(.011, .010, .009, .010, .030, .021, .009, .019, .008)],
-                ['TUM-dynamics', geo(.014, .016, .011, .012, .030, .024, .011, .069, .008)],
-                ['PD4D', geo(.047, .034, .026, .153, .223, .164, .067, .367, .025)]],
+                ['TUM-dynamics', geo(.014, .016, .011, .012, .030, .024, .011, .056, .008)],
+                ['PD4D', geo(.047, .034, .026, .153, .223, .164, .067, .380, .025)]],
       metric: [['Sintel', null],
                ['Bonn', { 'DA3': .011, Any4D: .055, [AION]: .010 }],
                ['TUM-dynamics', { 'DA3': .032, Any4D: .074, [AION]: .013 }],
                ['PD4D', { 'DA3': .786, Any4D: 1.783, [AION]: .078 }]] } },
     { t: '3D track forecasting', m: 'ADE', up: false, u: ' cm', note: 'metric', badge: 'Metric', src: 'TAPVid-3D-Future, 1.5 s', rows: { all: [
-      ['Aria Digital Twin', { 'Constant velocity': 38.7, 'Video gen. + tracking': 38.9, MolmoMotion: 34.4, MotionForesight: 37.8, [AION]: 26.9 }],
-      ['DriveTrack', { 'Constant velocity': 458.4, 'Video gen. + tracking': 416.9, MolmoMotion: 552.2, MotionForesight: 501.6, [AION]: 341.2 }],
-      ['Panoptic Studio', { 'Constant velocity': 86.5, 'Video gen. + tracking': 78.9, MolmoMotion: 86.9, MotionForesight: 80.2, [AION]: 34.5 }]] } },
+      ['Aria Digital Twin', { Static: 34.4, 'Constant velocity': 38.7, 'Video gen. + tracking': 38.9, MolmoMotion: 34.4, MotionForesight: 37.8, [AION]: 26.9 }],
+      ['DriveTrack', { Static: 552.4, 'Constant velocity': 458.4, 'Video gen. + tracking': 416.9, MolmoMotion: 552.2, MotionForesight: 501.6, [AION]: 341.2 }],
+      ['Panoptic Studio', { Static: 82.7, 'Constant velocity': 86.5, 'Video gen. + tracking': 78.9, MolmoMotion: 86.9, MotionForesight: 80.2, [AION]: 34.5 }]] } },
     { t: 'Long-video 3D tracking', m: '3D-AJ', up: true, u: '', note: 'aligned: one median scale per sequence', badge: 'Aligned', src: 'PointOdyssey, 1,149–4,325 frames; also fastest (13.3 vs ≤ 7.9 FPS)', rows: { all: [
       ['PointOdyssey', { [CT3W]: 5.1, Point4D: 1.0, [TEW]: 2.9, [AION]: 5.8 }]] }, extra: { cols: ['3D-AJ', 'APD<sub>3D</sub>', 'OA', 'FPS'], v: { [CT3W]: [5.1, 9.6, 62.0, 7.9], Point4D: [1.0, 2.4, 60.4, 7.5], [TEW]: [2.9, 6.1, 63.2, 2.2], [AION]: [5.8, 12.0, 73.4, 13.3] } } },
       // table only: the paper's other columns (long-horizon tracking table; all higher is better)
