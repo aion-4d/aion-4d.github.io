@@ -296,7 +296,7 @@ export class Viewer4D {
   clear() {
     this.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
     this.scene.remove(this.group); this.group = new THREE.Group(); this.scene.add(this.group);
-    this.static = this.dyn = this.crowd = this.tracks = this.tracksKeep = this.heads = this.camGroup = null; this.trk = null; this.sel = null; this.selObj = null;
+    this.static = this.dyn = this.crowd = this.tracks = this.tracksKeep = this.heads = this.camGroup = null; this.trk = null;
   }
 
   // camera pose of input frame f, looking at the scene centre's depth: the 3D view then matches that frame's framing (same vertical FOV)
@@ -316,37 +316,6 @@ export class Viewer4D {
     if (this.tracks) this.tracks.visible = this.layers.tracks; if (this.tracksKeep) this.tracksKeep.visible = this.layers.tracks; if (this.heads) this.heads.visible = this.layers.tracks && !!this.opts.heads; this.camGroup.visible = this.layers.cams;   // no head dots unless opts.heads
   }
   setFrame(t) { this.t = Math.max(0, Math.min(this.meta.T - 1, t)); }
-
-  // 2D position of track q at frame f in the input image (normalized 0..1), from the frame's camera and field of view
-  trackUV(q, f) {
-    const T = this.trk.T, k = (q * T + f) * 3, p = new THREE.Vector3(this.trk.pos[k], this.trk.pos[k + 1], this.trk.pos[k + 2]);
-    const M = new THREE.Matrix4().fromArray(this.meta.cams[f].flat()).transpose().invert(); p.applyMatrix4(M);
-    if (p.z >= -1e-4) return null;
-    const ty = Math.tan(THREE.MathUtils.degToRad(this.meta.fovy) / 2), tx = ty * this.meta.hw[1] / this.meta.hw[0];
-    return [0.5 + p.x / (-p.z) / (2 * tx), 0.5 - p.y / (-p.z) / (2 * ty)];
-  }
-  // click on the input frame at (u, v): follow the nearest Aion track visible at the current frame
-  pick(u, v) {
-    if (!this.trk) return false;
-    const f = Math.min(this.meta.T - 1, Math.floor(this.t)); let best = -1, bd = 0.06 * 0.06;
-    for (let q = 0; q < this.trk.Q; q++) {
-      if (!this.trk.vis[q * this.trk.T + f]) continue; const uv = this.trackUV(q, f); if (!uv) continue;
-      const d = (uv[0] - u) ** 2 + (uv[1] - v) ** 2; if (d < bd) { bd = d; best = q; }
-    }
-    this.select(best); return best >= 0;
-  }
-  select(q) {
-    if (this.selObj) { this.group.remove(this.selObj.line, this.selObj.marker); this.selObj.line.geometry.dispose(); this.selObj = null; }
-    this.sel = q >= 0 ? q : null; if (this.tracks) this.tracks.material.uniforms.uDim.value = this.sel === null ? 1 : 0.18; if (this.heads) this.heads.material.uniforms.uDim.value = this.sel === null ? 1 : 0.18;
-    if (this.sel === null) return;
-    const T = this.trk.T, pts = [];
-    for (let t = 0; t < T; t++) if (this.trk.vis[q * T + t]) { const k = (q * T + t) * 3; pts.push(new THREE.Vector3(this.trk.pos[k], this.trk.pos[k + 1], this.trk.pos[k + 2])); }
-    const c = new THREE.Color().setHSL(this.meta.hue[q], 1, 0.55);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: c, depthTest: false, transparent: true }));
-    const r = 0.012 * this.meta.bbox[0].reduce((a, x, i) => a + (this.meta.bbox[1][i] - x) ** 2, 0) ** 0.5;
-    const marker = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false }));
-    line.renderOrder = marker.renderOrder = 5; this.group.add(line, marker); this.selObj = { line, marker };
-  }
 
   tick() {
     const dt = this.clock.getDelta();
@@ -381,8 +350,6 @@ export class Viewer4D {
       // otherwise freeze a wide-angle scale and leave every point too small afterwards)
       this.scale = this.el.clientHeight * this.renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2));
       for (const p of [this.static, this.dyn, this.crowd].filter(Boolean)) { p.material.uniforms.uScale.value = this.scale * this.size; }
-      if (this.selObj) { const q = this.sel, k = (q * T + Math.min(T - 1, Math.round(this.t))) * 3, p = this.trk.pos;
-        this.selObj.marker.position.set(p[k], p[k + 1], p[k + 2]); this.selObj.marker.visible = !!this.trk.vis[q * T + Math.min(T - 1, Math.round(this.t))]; }
       this.ui.frame(f, this.sprite);
     }
     if (this.anim) { const a = this.anim, k = Math.max(0, Math.min(1, (performance.now() - a.t0) / a.dur)), e = k * k * k * (k * (6 * k - 15) + 10);   // smootherstep: soft start and landing
