@@ -842,3 +842,4 @@ video.mq-enc { padding: 0; }   /* Encode: the input frames fill the stage height
 }
 
 @media (max-width: 640px) { #viewer { height: auto; aspect-ratio: 1 / 1; min-height: 0; } }   /* phones: a square gallery viewer (the tall 68vh panel cropped the scenes' sides) */
+@media (max-width: 760px) { .nm-one .nm-name { white-space: normal; line-height: 1.15; } }   /* phones: long method names wrap to two lines instead of being cut off */

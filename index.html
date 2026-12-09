@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://aion-4d.github.io/media/fig/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=174">
+<link rel="stylesheet" href="assets/style.css?v=175">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -214,13 +214,15 @@
   </section>
 </main>
 <script src="assets/lidar.js?v=45" defer></script>
-<script src="assets/results.js?v=49" defer></script>
+<script src="assets/results.js?v=50" defer></script>
 <script src="assets/pillnav.js?v=10" defer></script>
 <script src="assets/hero.js?v=5" defer></script>
 
 
 <script type="module">
 import { Viewer4D } from './assets/viewer.js?v=62';
+// touch screens zoom by pinching, not by click-then-scroll
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.querySelectorAll('.hint').forEach((h) => { h.textContent = 'Drag to orbit \u00b7 pinch to zoom'; });
 const SCENES = [   // [id, label, az, el, zoom, pad, centreMix, bg, pan]: default view fits the movers' path and the cameras (pad scales the margin), tuned per scene
   // so the movers sit in their surroundings (background in view, not cropped tight on the tracks; pan / bg bring in what is above or behind)
   // order (user's): dancing, cat, flamingo, breakdance, car turn; then alternating kinds of motion. The cat (the most engaging, but

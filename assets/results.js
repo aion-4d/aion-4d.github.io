@@ -108,7 +108,7 @@
     const short = [mean ? `Mean of ${dsl}` : '', SHORT[p.t] || (mean || perB ? '' : dsl), d.order.some(k => k.endsWith('†')) ? '† author-reported, first 48 frames' : ''].filter(Boolean).join(' · ');
     el.innerHTML = `<div class="nm-h"><b>${p.t}</b><span>${p.m}${p.u ? ` (${p.u.trim()})` : ''} ${p.up ? '&uarr;' : '&darr;'}</span><em class="nm-reg c-${REG[p.t]}">${LAB[REG[p.t]]}</em>${sw}</div>`
       + (perB ? `<div class="nm-tabwrap">${table(p, d)}</div>` : `<div class="nm-bars">${d.order.map(k => `<div class="nm-bar${k === AION ? ' ours' : REF(k) ? ' ref' : ''}"">`
-        + `<span class="nm-name">${k === AION ? 'Aion (ours)' : k}</span><span class="nm-tr"><i style="width:${(d.mean[k] / mx * 100).toFixed(1)}%"></i></span><span class="nm-v">${fmt(d.mean[k])}</span></div>`).join('')}</div>`)
+        + `<span class="nm-name">${k === AION ? 'Aion (ours)' : k.replace(/-/g, '\u2011')}</span><span class="nm-tr"><i style="width:${(d.mean[k] / mx * 100).toFixed(1)}%"></i></span><span class="nm-v">${fmt(d.mean[k])}</span></div>`).join('')}</div>`)
       + `<div class="nm-foot"><span class="nm-src">${short}</span>${vw}</div>`;
     el.querySelectorAll('.nm-sw:not(.nm-vw) button:not([disabled])').forEach(b => b.addEventListener('click', () => { p.mode = b.dataset.m; render(); }));
     el.querySelectorAll('.nm-vw button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; render(); }));
