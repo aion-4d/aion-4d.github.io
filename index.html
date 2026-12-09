@@ -98,21 +98,11 @@
   </section>
   </div>
 
-  <!-- Continuous-time geometry / temporal super-resolution (white, after How it works): the distinctive results, LiDAR between frames and tracks between encoded frames -->
+  <!-- Continuous-time geometry (white, after How it works): asynchronous LiDAR, then temporal super-resolution, then 3D track forecasting -->
   <section class="plain" id="tsr">
     <div class="wrap">
       <h2>Continuous-time geometry and motion</h2>
-      <p class="lede">Aion&rsquo;s understanding of the world is not limited to the moments a camera happens to capture. It can be queried between frames at any rate, at asynchronous sensors&rsquo; native timestamps, and into the future.</p>
-      <h3 class="subh" id="sparse">Temporal super-resolution</h3>
-      <p class="lede">Queried between input frames given every 0.4&nbsp;s, Aion reconstructs the scene at any rate, here up to 30&nbsp;Hz. Encoding sparsely and querying densely gives state-of-the-art <a href="#results" data-task="Long-video 3D tracking">long-video 3D tracking</a> in one forward pass.</p>
-      <div class="tsr2" id="tsr2" data-scene="scenes/tsr_wo30772_k4s6" data-maxhz="30">
-        <div class="tsr-pair">
-          <figure class="tsr-cell tsr-in"><canvas id="tsin" width="640" height="360" style="background-image: url(scenes/tsr_wo30772_k4s6/poster.jpg)"></canvas>
-            <figcaption><span>What Aion sees: a frame every <span id="tsgap">0.4</span>&nbsp;s</span><span class="tsr-spd">0.5&times; speed</span></figcaption></figure>
-          <figure class="tsr-cell"><div id="tsv" class="tsr-view"><div class="hint">Drag to orbit · click, then scroll to zoom</div><div class="tsr-load" id="tsload">Loading 4D&hellip;</div></div>
-            <figcaption class="tsr-ctl"><button class="icon" id="tsplay" aria-label="Pause"></button><span class="tsr-ql">Queried at</span><span class="tsr-sw"><input type="range" id="tsq" class="tsr-slider" min="0" max="1000" step="1" value="1000" aria-label="Query rate"><span class="tsr-stops" id="tsstops"></span></span></figcaption></figure>
-        </div>
-      </div>
+      <p class="lede">Aion&rsquo;s understanding of the world is not limited to the moments a camera happens to capture. It can be queried at asynchronous sensors&rsquo; native timestamps, between frames at any rate, and into the future.</p>
       <h3 class="subh" id="between">Learning from asynchronous sensors</h3>
       <p class="lede">A spinning LiDAR captures each return at its own time, so its depth edges <span class="edge-sw pink" aria-label="pink"></span> are offset from the image edges <span class="edge-sw white" aria-label="white"></span>. Aion encodes video with frame times and is queried at LiDAR times. It models ego and object motion to learn from raw returns without motion-compensation errors, predicting <a href="#results" data-task="Continuous-time depth">depth along any ray at any time</a>.</p>
       <div class="ls" id="ls">
@@ -131,6 +121,16 @@
             <div class="fcticks ls-ticks"><span id="lst0B">image time</span><span id="lst1B"></span></div>
             <figcaption class="ls-cap">Inference: Aion queried at any ray and time, here dense at image time</figcaption>
           </figure>
+        </div>
+      </div>
+      <h3 class="subh" id="sparse">Temporal super-resolution</h3>
+      <p class="lede">Queried between input frames given every 0.4&nbsp;s, Aion reconstructs the scene at any rate, here up to 30&nbsp;Hz. Encoding sparsely and querying densely gives state-of-the-art <a href="#results" data-task="Long-video 3D tracking">long-video 3D tracking</a> in one forward pass.</p>
+      <div class="tsr2" id="tsr2" data-scene="scenes/tsr_wo30772_k4s6" data-maxhz="30">
+        <div class="tsr-pair">
+          <figure class="tsr-cell tsr-in"><canvas id="tsin" width="640" height="360" style="background-image: url(scenes/tsr_wo30772_k4s6/poster.jpg)"></canvas>
+            <figcaption><span>What Aion sees: a frame every <span id="tsgap">0.4</span>&nbsp;s</span><span class="tsr-spd">0.5&times; speed</span></figcaption></figure>
+          <figure class="tsr-cell"><div id="tsv" class="tsr-view"><div class="hint">Drag to orbit · click, then scroll to zoom</div><div class="tsr-load" id="tsload">Loading 4D&hellip;</div></div>
+            <figcaption class="tsr-ctl"><button class="icon" id="tsplay" aria-label="Pause"></button><span class="tsr-ql">Queried at</span><span class="tsr-sw"><input type="range" id="tsq" class="tsr-slider" min="0" max="1000" step="1" value="1000" aria-label="Query rate"><span class="tsr-stops" id="tsstops"></span></span></figcaption></figure>
         </div>
       </div>
       <h3 class="subh" id="fccompare">3D track forecasting</h3>
